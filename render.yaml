@@ -1,0 +1,14 @@
+services:
+  # Static site serving the pre-built dashboard. The Claude Fable 5 analysis
+  # itself runs in GitHub Actions (where ANTHROPIC_API_KEY lives as a secret)
+  # and commits refreshed data/ + dashboard/ back to the repo; every commit
+  # auto-triggers a redeploy here. Render never needs the API key.
+  - type: web
+    name: gresham-house-competitor-dashboard
+    runtime: static
+    branch: claude/gresham-house-competitor-dashboard-la47bj
+    # Rebuild the HTML from data/ at deploy time so the served page always
+    # matches the committed dataset, even if someone edits data/ by hand.
+    buildCommand: python3 src/build_dashboard.py
+    staticPublishPath: dashboard
+    autoDeployTrigger: commit

@@ -82,6 +82,30 @@ Edit `data/companies.json` — add/remove a competitor or update fundamentals
 (AUM, revenue, segments), then `make refresh`. The analysis always reasons
 over whatever is in that file, so the dashboard evolves with your inputs.
 
+## Publishing on Render
+
+The repo ships a `render.yaml` Blueprint. One-time setup:
+
+1. Go to [dashboard.render.com](https://dashboard.render.com) → **New** →
+   **Blueprint**, connect your GitHub account and pick this repository.
+2. Render reads `render.yaml` and creates a **Static Site** that builds with
+   `python3 src/build_dashboard.py` and publishes the `dashboard/` folder.
+3. Click **Apply**. You get a public `*.onrender.com` URL (custom domains
+   supported in the site's Settings).
+
+After that, every push to the branch — including the automated commits from
+the *Refresh dashboard* GitHub Actions workflow — redeploys the site
+automatically. So the full loop is: Actions runs Claude Fable 5 weekly (or on
+demand) → commits refreshed data → Render redeploys within a minute or two.
+Static sites are free on Render.
+
+**Access control:** a Render static site is public to anyone with the URL.
+This dashboard contains competitive strategy analysis, so if that matters,
+either keep the URL private, or deploy it as a small authenticated web
+service instead (e.g. swap the static site for a Python service running
+`python -m http.server`-style serving behind basic auth) — happy to wire
+that up if you want it.
+
 ## Data caveats
 
 - Fundamentals in `companies.json` are hand-curated from public filings and
