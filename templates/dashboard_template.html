@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gresham House — Competitor Analysis</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;      /* Gresham House */
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --deemph: #b7b5ac;        /* peer bars (de-emphasis, not a series) */
+    --meter-track: #cde2fb;   /* lighter step of the blue ramp */
+    --status-good: #0ca30c;
+    --status-warning: #fab219;
+    --status-serious: #ec835a;
+    --status-critical: #d03b3b;
+    --delta-good: #006300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --deemph: #52514e;
+      --meter-track: #0d366b;
+      --delta-good: #0ca30c;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1: #1a1a19;
+    --page: #0d0d0d;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --grid: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --deemph: #52514e;
+    --meter-track: #0d366b;
+    --delta-good: #0ca30c;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1160px; margin: 0 auto; padding: 24px 20px 64px; }
+
+  header.page { margin: 8px 0 20px; }
+  header.page h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
+  .meta { color: var(--text-muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .meta .model-badge {
+    border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px;
+    color: var(--text-secondary); background: var(--surface-1);
+  }
+
+  .filter-row { display: flex; gap: 8px; align-items: center; margin: 0 0 18px; flex-wrap: wrap; }
+  .filter-row .flabel { color: var(--text-muted); font-size: 12.5px; margin-right: 2px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+    border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; min-height: 28px;
+  }
+  .chip:hover { background: color-mix(in srgb, var(--surface-1) 92%, var(--text-primary)); }
+  .chip[aria-pressed="true"] { color: var(--text-primary); font-weight: 600; border-color: var(--text-muted); }
+  .chip[aria-pressed="true"]::before { content: "✓ "; font-weight: 700; }
+
+  section.card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px 20px; margin-bottom: 18px;
+  }
+  section.card > h2 { font-size: 15px; font-weight: 650; margin: 0 0 2px; }
+  section.card > .sub { color: var(--text-muted); font-size: 12.5px; margin: 0 0 14px; }
+
+  /* Stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .label { color: var(--text-muted); font-size: 12.5px; }
+  .tile .value { font-size: 30px; font-weight: 650; margin-top: 2px; }
+  .tile .note { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+
+  /* Bar charts (HTML bars) */
+  .panel-grid { display: grid; gap: 20px; }
+  .panel-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .panel h3 { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 0 8px; }
+  .barrow {
+    display: grid; grid-template-columns: 148px 1fr 74px; align-items: center;
+    min-height: 26px; gap: 8px; border-radius: 6px; outline: none;
+  }
+  .barrow:hover, .barrow:focus-visible { background: color-mix(in srgb, var(--surface-1) 90%, var(--text-primary)); }
+  .barrow .blabel { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barrow .blabel.gh { color: var(--text-primary); font-weight: 650; }
+  .barrow .btrack { position: relative; height: 18px; }
+  .barrow .bfill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: var(--deemph); border-radius: 0 4px 4px 0; min-width: 2px;
+  }
+  .barrow .bfill.gh { background: var(--series-1); }
+  .barrow:hover .bfill, .barrow:focus-visible .bfill { filter: brightness(1.12); }
+  .barrow .bval { font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .axis-note { color: var(--text-muted); font-size: 11.5px; margin-top: 8px; border-top: 1px solid var(--grid); padding-top: 6px; }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed; z-index: 50; pointer-events: none; display: none;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.14); padding: 8px 11px; max-width: 320px; font-size: 12.5px;
+  }
+  #tooltip .t-title { color: var(--text-secondary); margin-bottom: 2px; }
+  #tooltip .t-row { display: flex; align-items: center; gap: 7px; }
+  #tooltip .t-key { width: 12px; height: 0; border-top: 3px solid var(--series-1); border-radius: 2px; }
+  #tooltip .t-val { font-weight: 650; color: var(--text-primary); }
+
+  /* Legend */
+  .legend { display: flex; gap: 16px; margin: 2px 0 12px; font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap; }
+  .legend .k { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 11px; height: 11px; border-radius: 3px; }
+
+  /* Matrix */
+  table { border-collapse: collapse; width: 100%; }
+  .matrix th, .matrix td { padding: 6px 8px; text-align: center; font-size: 12.5px; border-bottom: 1px solid var(--grid); }
+  .matrix th { color: var(--text-muted); font-weight: 600; }
+  .matrix td.rowname, .matrix th.rowname { text-align: left; color: var(--text-secondary); white-space: nowrap; }
+  .matrix tr.gh td { font-weight: 650; color: var(--text-primary); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--deemph); box-shadow: 0 0 0 2px var(--surface-1); }
+  .dot.gh { background: var(--series-1); }
+  .dot.none { background: transparent; box-shadow: none; border: 1px solid var(--grid); }
+
+  /* Threat board */
+  .board th, .board td { padding: 8px 10px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  .board th { color: var(--text-muted); font-weight: 600; font-size: 12px; }
+  .board td.num { font-variant-numeric: tabular-nums; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-primary); white-space: nowrap; }
+  .badge .bdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .meter { position: relative; width: 110px; height: 8px; border-radius: 4px; background: var(--meter-track); display: inline-block; vertical-align: middle; }
+  .meter .mfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--series-1); }
+  .mval { font-variant-numeric: tabular-nums; color: var(--text-secondary); margin-left: 8px; font-size: 12.5px; }
+  details.h2h { margin-top: 4px; }
+  details.h2h summary { cursor: pointer; color: var(--text-muted); font-size: 12px; }
+  details.h2h p { margin: 6px 0 0; color: var(--text-secondary); font-size: 12.5px; max-width: 72ch; }
+
+  /* Cards (opportunities, battlegrounds) */
+  .opp { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .opp .opp-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .opp .rank {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--series-1); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+    align-self: center;
+  }
+  .opp h3 { font-size: 14.5px; font-weight: 650; margin: 0; }
+  .opp .chips { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; }
+  .opp p { margin: 8px 0 0; color: var(--text-secondary); max-width: 90ch; }
+  .opp .fact { font-size: 12.5px; color: var(--text-muted); margin-top: 8px; }
+  .opp .fact strong { color: var(--text-secondary); font-weight: 600; }
+  .opp ul { margin: 6px 0 0; padding-left: 20px; color: var(--text-secondary); }
+
+  .bg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .bg-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .bg-card h3 { font-size: 13.5px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bg-card .rivals { color: var(--text-muted); font-size: 12px; margin-top: 6px; }
+  .bg-card p { color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 0; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .two-col h3 { font-size: 13px; margin: 0 0 6px; color: var(--text-secondary); }
+  .two-col ul { margin: 0; padding-left: 20px; color: var(--text-secondary); }
+  .prose p { color: var(--text-secondary); max-width: 90ch; margin: 0 0 10px; }
+
+  ol.actions { color: var(--text-secondary); padding-left: 22px; }
+  ol.actions li { margin-bottom: 6px; }
+
+  /* Full data table */
+  .datatable-wrap { overflow-x: auto; }
+  .datatable th, .datatable td { padding: 7px 10px; font-size: 12.5px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+  .datatable th { color: var(--text-muted); font-weight: 600; }
+  .datatable td.name, .datatable th.name { text-align: left; }
+  .datatable td { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .datatable tr.gh td { color: var(--text-primary); font-weight: 650; }
+
+  footer { color: var(--text-muted); font-size: 12px; margin-top: 26px; max-width: 90ch; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header class="page">
+    <h1>Gresham House — Competitor Analysis</h1>
+    <div class="meta" id="meta-line"></div>
+  </header>
+
+  <div class="filter-row" id="tier-filter" role="group" aria-label="Filter competitors by size tier">
+    <span class="flabel">Peer set</span>
+    <button class="chip" data-tier="all" aria-pressed="true">All</button>
+    <button class="chip" data-tier="larger" aria-pressed="false">Larger</button>
+    <button class="chip" data-tier="peer" aria-pressed="false">Similar size</button>
+    <button class="chip" data-tier="smaller" aria-pressed="false">Smaller &amp; niche</button>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Assets under management</h2>
+    <p class="sub">£bn, latest reported. Each size tier has its own scale — read within a panel, not across panels.</p>
+    <div class="legend">
+      <span class="k"><span class="swatch" style="background:var(--series-1)"></span>Gresham House</span>
+      <span class="k"><span class="swatch" style="background:var(--deemph)"></span>Competitors</span>
+    </div>
+    <div class="panel-grid cols-3" id="aum-panels"></div>
+    <p class="axis-note">Gresham House is shown in every panel for reference. Sources: latest company reports; see data table below.</p>
+  </section>
+
+  <section class="card">
+    <h2>Revenue capture — fee margin</h2>
+    <p class="sub">Net revenue as basis points of AUM (latest FY). Specialist/alternatives models command structurally higher margins than traditional managers.</p>
+    <div class="legend">
+      <span class="k"><span class="swatch" style="background:var(--series-1)"></span>Gresham House</span>
+      <span class="k"><span class="swatch" style="background:var(--deemph)"></span>Competitors</span>
+    </div>
+    <div class="panel" id="margin-chart"></div>
+    <p class="axis-note">bps = revenue (£m) ÷ AUM (£m) × 10,000. Mixed reporting bases across firms — directional, not audited.</p>
+  </section>
+
+  <section class="card">
+    <h2>Segment footprint overlap</h2>
+    <p class="sub">Who competes with Gresham House, segment by segment. A filled dot = active franchise in that segment.</p>
+    <div class="datatable-wrap"><table class="matrix" id="matrix"></table></div>
+  </section>
+
+  <section class="card" id="threat-section">
+    <h2>Competitive threat board</h2>
+    <p class="sub">Analysis-engine assessment: business overlap, threat level and momentum for every tracked competitor (see badge above for which model generated it).</p>
+    <div class="datatable-wrap"><table class="board" id="threat-board"></table></div>
+  </section>
+
+  <section class="card" id="battlegrounds-section">
+    <h2>Segment battlegrounds</h2>
+    <p class="sub">State of play in each segment where Gresham House competes.</p>
+    <div class="bg-grid" id="battlegrounds"></div>
+  </section>
+
+  <section class="card" id="opps-section">
+    <h2>Market-share opportunities</h2>
+    <p class="sub">Ranked by the analysis engine — highest conviction first.</p>
+    <div id="opps"></div>
+  </section>
+
+  <section class="card" id="position-section">
+    <h2>Executive summary</h2>
+    <p class="sub" id="analysis-meta"></p>
+    <div class="prose" id="exec-summary"></div>
+    <div class="two-col" style="margin-top:14px">
+      <div><h3>Key strengths</h3><ul id="strengths"></ul></div>
+      <div><h3>Key vulnerabilities</h3><ul id="vulnerabilities"></ul></div>
+    </div>
+  </section>
+
+  <section class="card" id="threats-section">
+    <h2>Threats to monitor</h2>
+    <p class="sub">Severity-rated.</p>
+    <div id="threats"></div>
+  </section>
+
+  <section class="card" id="actions-section">
+    <h2>Recommended actions</h2>
+    <ol class="actions" id="actions"></ol>
+  </section>
+
+  <section class="card">
+    <h2>Full data table</h2>
+    <p class="sub">Everything the charts show, in one accessible table.</p>
+    <div class="datatable-wrap"><table class="datatable" id="datatable"></table></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+
+<div id="tooltip" role="status" aria-live="polite"></div>
+
+<script>
+/*__DASHBOARD_DATA__*/
+
+(function () {
+  "use strict";
+  const U = DASH.universe;
+  const A = DASH.analysis;
+  const SEGMENTS = U.segments; // [{key,label}]
+  const fmtBn = (v) => v == null ? "—" : "£" + (v >= 100 ? Math.round(v).toLocaleString("en-GB") : v.toFixed(1)) + "bn";
+  const fmtM = (v) => v == null ? "—" : "£" + Math.round(v).toLocaleString("en-GB") + "m";
+  const esc = document.createTextNode.bind(document); // labels are untrusted; always textContent
+
+  let tierFilter = "all";
+  const gh = U.companies.find((c) => c.is_gresham);
+
+  function visibleCompanies() {
+    return U.companies.filter((c) => c.is_gresham || tierFilter === "all" || c.tier === tierFilter);
+  }
+
+  /* ---------- tooltip ---------- */
+  const tip = document.getElementById("tooltip");
+  function showTip(evt, title, value, isGH) {
+    tip.replaceChildren();
+    const t = document.createElement("div");
+    t.className = "t-title";
+    t.textContent = title;
+    const row = document.createElement("div");
+    row.className = "t-row";
+    const key = document.createElement("span");
+    key.className = "t-key";
+    key.style.borderTopColor = isGH ? "var(--series-1)" : "var(--deemph)";
+    const val = document.createElement("span");
+    val.className = "t-val";
+    val.textContent = value;
+    row.append(key, val);
+    tip.append(t, row);
+    tip.style.display = "block";
+    positionTip(evt);
+  }
+  function positionTip(evt) {
+    const pad = 14;
+    let x = (evt.clientX ?? 0) + pad, y = (evt.clientY ?? 0) + pad;
+    const r = tip.getBoundingClientRect();
+    if (x + r.width > window.innerWidth - 8) x = evt.clientX - r.width - pad;
+    if (y + r.height > window.innerHeight - 8) y = evt.clientY - r.height - pad;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+
+  function attachHover(el, title, value, isGH) {
+    el.addEventListener("pointermove", (e) => showTip(e, title, value, isGH));
+    el.addEventListener("pointerleave", hideTip);
+    el.tabIndex = 0;
+    el.addEventListener("focus", () => {
+      const r = el.getBoundingClientRect();
+      showTip({ clientX: r.left + r.width / 2, clientY: r.top }, title, value, isGH);
+    });
+    el.addEventListener("blur", hideTip);
+  }
+
+  /* ---------- header meta ---------- */
+  (function meta() {
+    const m = document.getElementById("meta-line");
+    const bits = [];
+    bits.push("Universe curated " + U.as_of);
+    if (DASH.market && DASH.market.fetched_at) bits.push("Market data " + DASH.market.fetched_at.slice(0, 10));
+    bits.push("Dashboard built " + DASH.built_at.slice(0, 10));
+    for (const b of bits) {
+      const s = document.createElement("span");
+      s.textContent = b;
+      m.append(s);
+    }
+    const badge = document.createElement("span");
+    badge.className = "model-badge";
+    const am = A && A._meta;
+    badge.textContent = am
+      ? "Analysis: " + (am.model_served || am.model_requested) + " · " + (am.generated_at || "").slice(0, 10)
+      : "Analysis: none yet — run `make refresh`";
+    m.append(badge);
+  })();
+
+  /* ---------- stat tiles ---------- */
+  function renderTiles() {
+    const wrap = document.getElementById("tiles");
+    wrap.replaceChildren();
+    const comps = U.companies.filter((c) => !c.is_gresham);
+    const withAum = comps.filter((c) => c.aum_gbp_bn != null);
+    const rank = 1 + withAum.filter((c) => c.aum_gbp_bn > gh.aum_gbp_bn).length;
+    const direct = A
+      ? A.competitor_assessments.filter((c) => c.overlap_score >= 6).length
+      : comps.filter((c) => c.tier === "peer").length;
+    const tiles = [
+      { label: "Gresham House AUM", value: fmtBn(gh.aum_gbp_bn), note: gh.aum_as_of || "" },
+      { label: "AUM rank in tracked universe", value: rank + " / " + (withAum.length + 1), note: "by latest reported AUM" },
+      { label: "High-overlap competitors", value: String(direct), note: A ? "overlap score ≥ 6 / 10" : "similar-size tier" },
+      { label: "Opportunities identified", value: A ? String(A.opportunities.length) : "—", note: A ? A.opportunities.filter((o) => o.difficulty === "low").length + " rated low difficulty" : "run the analysis" },
+    ];
+    for (const t of tiles) {
+      const d = document.createElement("div");
+      d.className = "tile";
+      const l = document.createElement("div"); l.className = "label"; l.textContent = t.label;
+      const v = document.createElement("div"); v.className = "value"; v.textContent = t.value;
+      const n = document.createElement("div"); n.className = "note"; n.textContent = t.note;
+      d.append(l, v, n);
+      wrap.append(d);
+    }
+  }
+
+  /* ---------- bar chart helper ---------- */
+  function barPanel(title, rows, fmt) {
+    // rows: [{name, value, isGH}] sorted desc
+    const panel = document.createElement("div");
+    panel.className = "panel";
+    if (title) {
+      const h = document.createElement("h3");
+      h.textContent = title;
+      panel.append(h);
+    }
+    const max = Math.max(...rows.map((r) => r.value));
+    for (const r of rows) {
+      const row = document.createElement("div");
+      row.className = "barrow";
+      const label = document.createElement("span");
+      label.className = "blabel" + (r.isGH ? " gh" : "");
+      label.textContent = r.name;
+      const track = document.createElement("span");
+      track.className = "btrack";
+      const fill = document.createElement("span");
+      fill.className = "bfill" + (r.isGH ? " gh" : "");
+      fill.style.width = Math.max(0.5, (r.value / max) * 100) + "%";
+      track.append(fill);
+      const val = document.createElement("span");
+      val.className = "bval";
+      val.textContent = fmt(r.value);
+      row.append(label, track, val);
+      attachHover(row, r.name, fmt(r.value), r.isGH);
+      panel.append(row);
+    }
+    return panel;
+  }
+
+  /* ---------- AUM small multiples ---------- */
+  function renderAum() {
+    const wrap = document.getElementById("aum-panels");
+    wrap.replaceChildren();
+    const tiers = [
+      ["larger", "Larger platforms"],
+      ["peer", "Similar size"],
+      ["smaller", "Smaller & niche"],
+    ].filter(([t]) => tierFilter === "all" || tierFilter === t);
+    for (const [tier, label] of tiers) {
+      const rows = U.companies
+        .filter((c) => (c.tier === tier || (tier === "peer" && c.is_gresham)) && c.aum_gbp_bn != null)
+        .map((c) => ({ name: c.short_name || c.name, value: c.aum_gbp_bn, isGH: !!c.is_gresham }));
+      if (tier !== "peer" && !rows.some((r) => r.isGH)) {
+        rows.push({ name: (gh.short_name || gh.name) + " (ref)", value: gh.aum_gbp_bn, isGH: true });
+      }
+      rows.sort((a, b) => b.value - a.value);
+      if (rows.length) wrap.append(barPanel(label, rows, fmtBn));
+    }
+  }
+
+  /* ---------- fee margin ---------- */
+  function renderMargin() {
+    const wrap = document.getElementById("margin-chart");
+    wrap.replaceChildren();
+    const rows = visibleCompanies()
+      .filter((c) => c.revenue_gbp_m != null && c.aum_gbp_bn)
+      .map((c) => ({
+        name: c.short_name || c.name,
+        value: Math.round((c.revenue_gbp_m / c.aum_gbp_bn) * 10 * 10) / 10,
+        isGH: !!c.is_gresham,
+      }))
+      .sort((a, b) => b.value - a.value);
+    wrap.append(barPanel(null, rows, (v) => v.toFixed(0) + " bps"));
+  }
+
+  /* ---------- segment matrix ---------- */
+  function renderMatrix() {
+    const table = document.getElementById("matrix");
+    table.replaceChildren();
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    const th0 = document.createElement("th");
+    th0.className = "rowname";
+    th0.textContent = "Firm";
+    hr.append(th0);
+    for (const s of SEGMENTS) {
+      const th = document.createElement("th");
+      th.textContent = s.label;
+      hr.append(th);
+    }
+    thead.append(hr);
+    table.append(thead);
+    const tbody = document.createElement("tbody");
+    const list = [gh, ...visibleCompanies().filter((c) => !c.is_gresham)];
+    for (const c of list) {
+      const tr = document.createElement("tr");
+      if (c.is_gresham) tr.className = "gh";
+      const name = document.createElement("td");
+      name.className = "rowname";
+      name.textContent = c.short_name || c.name;
+      tr.append(name);
+      for (const s of SEGMENTS) {
+        const td = document.createElement("td");
+        const active = (c.segments || []).includes(s.key);
+        const dot = document.createElement("span");
+        dot.className = "dot " + (active ? (c.is_gresham ? "gh" : "") : "none");
+        if (active) {
+          td.title = "";
+          attachHover(td, (c.short_name || c.name) + " — " + s.label, "active", c.is_gresham);
+        }
+        td.append(dot);
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    table.append(tbody);
+  }
+
+  /* ---------- threat board ---------- */
+  const THREAT_STYLE = {
+    high: ["var(--status-critical)", "▲ High"],
+    medium: ["var(--status-warning)", "● Medium"],
+    low: ["var(--status-good)", "▼ Low"],
+  };
+  const MOMENTUM = { improving: "↑ improving", stable: "→ stable", deteriorating: "↓ deteriorating" };
+
+  function renderThreats() {
+    const section = document.getElementById("threat-section");
+    const table = document.getElementById("threat-board");
+    table.replaceChildren();
+    if (!A) { section.style.display = "none"; return; }
+    const names = new Set(visibleCompanies().map((c) => c.name));
+    const shortByName = Object.fromEntries(U.companies.map((c) => [c.name, c.short_name || c.name]));
+    const rows = A.competitor_assessments
+      .filter((c) => tierFilter === "all" || names.has(c.name))
+      .slice()
+      .sort((a, b) => b.overlap_score - a.overlap_score);
+
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    for (const h of ["Competitor", "Tier", "Overlap with GH", "Threat", "Momentum", "Where they beat us / we beat them"]) {
+      const th = document.createElement("th");
+      th.textContent = h;
+      hr.append(th);
+    }
+    thead.append(hr);
+    table.append(thead);
+    const tbody = document.createElement("tbody");
+    for (const c of rows) {
+      const tr = document.createElement("tr");
+      const name = document.createElement("td");
+      name.textContent = shortByName[c.name] || c.name;
+      const tier = document.createElement("td");
+      tier.textContent = c.tier;
+      const overlap = document.createElement("td");
+      const meter = document.createElement("span");
+      meter.className = "meter";
+      const mf = document.createElement("span");
+      mf.className = "mfill";
+      mf.style.width = (c.overlap_score * 10) + "%";
+      meter.append(mf);
+      const mv = document.createElement("span");
+      mv.className = "mval";
+      mv.textContent = c.overlap_score + " / 10";
+      overlap.append(meter, mv);
+      const threat = document.createElement("td");
+      const [color, label] = THREAT_STYLE[c.threat_level] || ["var(--text-muted)", c.threat_level];
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      const bd = document.createElement("span");
+      bd.className = "bdot";
+      bd.style.background = color;
+      badge.append(bd, esc(label));
+      threat.append(badge);
+      const mom = document.createElement("td");
+      mom.textContent = MOMENTUM[c.momentum] || c.momentum;
+      const detail = document.createElement("td");
+      const det = document.createElement("details");
+      det.className = "h2h";
+      const sum = document.createElement("summary");
+      sum.textContent = "Head-to-head";
+      const p = document.createElement("p");
+      const adv = (c.gresham_advantages || []).length
+        ? " GH edge: " + c.gresham_advantages.join("; ") + "."
+        : "";
+      const cadv = (c.competitor_advantages || []).length
+        ? " Their edge: " + c.competitor_advantages.join("; ") + "."
+        : "";
+      p.textContent = c.head_to_head + adv + cadv;
+      det.append(sum, p);
+      detail.append(det);
+      tr.append(name, tier, overlap, threat, mom, detail);
+      tbody.append(tr);
+    }
+    table.append(tbody);
+  }
+
+  /* ---------- battlegrounds ---------- */
+  function renderBattlegrounds() {
+    const section = document.getElementById("battlegrounds-section");
+    const wrap = document.getElementById("battlegrounds");
+    wrap.replaceChildren();
+    if (!A || !A.segment_battlegrounds) { section.style.display = "none"; return; }
+    for (const b of A.segment_battlegrounds) {
+      const card = document.createElement("div");
+      card.className = "bg-card";
+      const h = document.createElement("h3");
+      h.textContent = b.segment;
+      const pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = "GH: " + b.gh_share_position;
+      h.append(pill);
+      const p = document.createElement("p");
+      p.textContent = b.state_of_play;
+      const rivals = document.createElement("div");
+      rivals.className = "rivals";
+      rivals.textContent = "Main rivals: " + (b.main_rivals || []).join(", ");
+      card.append(h, p, rivals);
+      wrap.append(card);
+    }
+  }
+
+  /* ---------- opportunities ---------- */
+  function renderOpps() {
+    const section = document.getElementById("opps-section");
+    const wrap = document.getElementById("opps");
+    wrap.replaceChildren();
+    if (!A) { section.style.display = "none"; return; }
+    const opps = A.opportunities.slice().sort((a, b) => a.priority - b.priority);
+    for (const o of opps) {
+      const card = document.createElement("div");
+      card.className = "opp";
+      const head = document.createElement("div");
+      head.className = "opp-head";
+      const rank = document.createElement("span");
+      rank.className = "rank";
+      rank.textContent = String(o.priority);
+      const h = document.createElement("h3");
+      h.textContent = o.title;
+      const chips = document.createElement("div");
+      chips.className = "chips";
+      for (const txt of [o.segment, "difficulty: " + o.difficulty, o.time_horizon]) {
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = txt;
+        chips.append(pill);
+      }
+      head.append(rank, h, chips);
+      const thesis = document.createElement("p");
+      thesis.textContent = o.thesis;
+      const gap = document.createElement("div");
+      gap.className = "fact";
+      const g1 = document.createElement("strong"); g1.textContent = "Competitive gap: ";
+      gap.append(g1, esc(o.competitive_gap));
+      const size = document.createElement("div");
+      size.className = "fact";
+      const s1 = document.createElement("strong"); s1.textContent = "Sizing: ";
+      size.append(s1, esc(o.market_size_estimate));
+      const movesTitle = document.createElement("div");
+      movesTitle.className = "fact";
+      const m1 = document.createElement("strong"); m1.textContent = "First moves";
+      movesTitle.append(m1);
+      const ul = document.createElement("ul");
+      for (const m of o.first_moves || []) {
+        const li = document.createElement("li");
+        li.textContent = m;
+        ul.append(li);
+      }
+      card.append(head, thesis, gap, size, movesTitle, ul);
+      wrap.append(card);
+    }
+  }
+
+  /* ---------- exec summary / position ---------- */
+  function renderPosition() {
+    const section = document.getElementById("position-section");
+    if (!A) { section.style.display = "none"; return; }
+    const metaEl = document.getElementById("analysis-meta");
+    const am = A._meta || {};
+    metaEl.textContent = "Generated " + (am.generated_at || "n/a") + " by " + (am.model_served || am.model_requested || "n/a") + (am.fallback_used ? " (refusal fallback engaged)" : "");
+    const exec = document.getElementById("exec-summary");
+    exec.replaceChildren();
+    for (const para of (A.executive_summary || "").split(/\n\n+/)) {
+      const p = document.createElement("p");
+      p.textContent = para;
+      exec.append(p);
+    }
+    const pos = A.gresham_house_position || {};
+    if (pos.overall_assessment) {
+      const p = document.createElement("p");
+      p.textContent = pos.overall_assessment + " " + (pos.scale_context || "");
+      exec.append(p);
+    }
+    const ul1 = document.getElementById("strengths");
+    const ul2 = document.getElementById("vulnerabilities");
+    ul1.replaceChildren(); ul2.replaceChildren();
+    for (const s of pos.key_strengths || []) { const li = document.createElement("li"); li.textContent = s; ul1.append(li); }
+    for (const s of pos.key_vulnerabilities || []) { const li = document.createElement("li"); li.textContent = s; ul2.append(li); }
+  }
+
+  /* ---------- threats to monitor ---------- */
+  function renderThreatList() {
+    const section = document.getElementById("threats-section");
+    const wrap = document.getElementById("threats");
+    wrap.replaceChildren();
+    if (!A || !A.threats) { section.style.display = "none"; return; }
+    const SEV = { high: "var(--status-critical)", medium: "var(--status-warning)", low: "var(--status-good)" };
+    for (const t of A.threats) {
+      const card = document.createElement("div");
+      card.className = "opp";
+      const head = document.createElement("div");
+      head.className = "opp-head";
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      const bd = document.createElement("span");
+      bd.className = "bdot";
+      bd.style.background = SEV[t.severity] || "var(--text-muted)";
+      badge.append(bd, esc(t.severity + " severity"));
+      const h = document.createElement("h3");
+      h.textContent = t.title;
+      head.append(h);
+      const chips = document.createElement("div");
+      chips.className = "chips";
+      chips.append(badge);
+      head.append(chips);
+      const p = document.createElement("p");
+      p.textContent = t.description;
+      card.append(head, p);
+      wrap.append(card);
+    }
+  }
+
+  /* ---------- actions ---------- */
+  function renderActions() {
+    const section = document.getElementById("actions-section");
+    const ol = document.getElementById("actions");
+    ol.replaceChildren();
+    if (!A || !A.recommended_actions) { section.style.display = "none"; return; }
+    for (const a of A.recommended_actions) {
+      const li = document.createElement("li");
+      li.textContent = a;
+      ol.append(li);
+    }
+  }
+
+  /* ---------- full data table ---------- */
+  function renderTable() {
+    const table = document.getElementById("datatable");
+    table.replaceChildren();
+    const heads = ["Firm", "Ticker", "Tier", "AUM (£bn)", "AUM as of", "Revenue (£m)", "Adj. profit (£m)", "Fee margin (bps)", "Flows", "Segments"];
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    heads.forEach((h, i) => {
+      const th = document.createElement("th");
+      if (i === 0) th.className = "name";
+      th.textContent = h;
+      hr.append(th);
+    });
+    thead.append(hr);
+    table.append(thead);
+    const tbody = document.createElement("tbody");
+    const list = [gh, ...visibleCompanies().filter((c) => !c.is_gresham)];
+    const segLabel = Object.fromEntries(SEGMENTS.map((s) => [s.key, s.label]));
+    for (const c of list) {
+      const tr = document.createElement("tr");
+      if (c.is_gresham) tr.className = "gh";
+      const cells = [
+        [c.name, "name"],
+        [c.ticker || (c.listed === false ? "private" : "—")],
+        [c.tier || "—"],
+        [c.aum_gbp_bn != null ? c.aum_gbp_bn.toFixed(1) : "—"],
+        [c.aum_as_of || "—"],
+        [c.revenue_gbp_m != null ? String(Math.round(c.revenue_gbp_m)) : "—"],
+        [c.profit_gbp_m != null ? String(Math.round(c.profit_gbp_m)) : "—"],
+        [c.revenue_gbp_m != null && c.aum_gbp_bn ? ((c.revenue_gbp_m / c.aum_gbp_bn) * 10).toFixed(0) : "—"],
+        [c.flows_trend || "—"],
+        [(c.segments || []).map((k) => segLabel[k] || k).join(", ")],
+      ];
+      for (const [txt, cls] of cells) {
+        const td = document.createElement("td");
+        if (cls) td.className = cls;
+        td.textContent = txt;
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    table.append(tbody);
+  }
+
+  /* ---------- footer ---------- */
+  (function footer() {
+    const f = document.getElementById("footer");
+    const notes = [
+      U.notes,
+      "Analysis engine: claude-fable-5 with server-side refusal fallback to claude-opus-4-8. Regenerate any time with `make refresh`.",
+      "This dashboard is an internal strategy aid built from public information; figures mix reporting dates and bases — verify before external use. Not investment advice.",
+    ].filter(Boolean);
+    for (const n of notes) {
+      const p = document.createElement("p");
+      p.textContent = n;
+      f.append(p);
+    }
+  })();
+
+  /* ---------- filter wiring ---------- */
+  document.getElementById("tier-filter").addEventListener("click", (e) => {
+    const btn = e.target.closest("button.chip");
+    if (!btn) return;
+    tierFilter = btn.dataset.tier;
+    for (const b of document.querySelectorAll("#tier-filter .chip")) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    }
+    renderAll();
+  });
+
+  function renderAll() {
+    renderTiles();
+    renderAum();
+    renderMargin();
+    renderMatrix();
+    renderThreats();
+    renderBattlegrounds();
+    renderOpps();
+    renderPosition();
+    renderThreatList();
+    renderActions();
+    renderTable();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
