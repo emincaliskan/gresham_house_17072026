@@ -1,0 +1,41 @@
+{% extends "pitch_base.html" %}
+{% block content %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <div class="card">
+    <h2>Upload a startup pitch</h2>
+    <p class="muted">Accepts <strong>.pptx</strong> and <strong>.pdf</strong>. The document is screened against
+      Gresham House's mandate, exclusions and portfolio, and potential ROI is modelled from current
+      segment market trends (bear / base / bull).</p>
+    <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
+      <input type="file" name="pitch" accept=".pptx,.pdf" required>
+      <button type="submit" style="margin-left:10px;padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--accent);color:#fff;font-weight:600;cursor:pointer">Screen pitch</button>
+    </form>
+    <p class="muted" style="margin-top:12px">
+      Engine:
+      {% if fable_enabled %}
+        <strong>Claude Fable 5</strong> (full extraction &amp; policy analysis, fallback claude-opus-4-8)
+      {% else %}
+        <strong>heuristic mode</strong> — set <code>ANTHROPIC_API_KEY</code> to enable the full Claude Fable 5 analysis.
+        Exclusion keyword screening and the deterministic ROI engine still run.
+      {% endif %}
+    </p>
+  </div>
+
+  {% if recent %}
+  <div class="card">
+    <h2>Recent screens</h2>
+    <table>
+      <tr><th>Company</th><th>File</th><th>Verdict</th><th>Generated</th></tr>
+      {% for item in recent %}
+      <tr>
+        <td><a href="{{ url_for('show_report', report_id=item.id) }}">{{ item.company }}</a></td>
+        <td class="muted">{{ item.source_file }}</td>
+        <td><span class="badge {{ item.verdict }}">{{ item.verdict }}</span></td>
+        <td class="muted">{{ item.generated_at }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "pitch_base.html" %}
+{% set a = r.analysis %}
+{% block title %}{{ a.company.name }} — Pitch Screen{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('index') }}">&larr; Screen another pitch</a></p>
+
+  <div class="card">
+    <h2>{{ a.company.name }}
+      <span class="badge {{ r.final_verdict }}" style="margin-left:10px">{{ r.final_verdict | upper }}</span>
+    </h2>
+    <p>{{ a.company.one_liner }}</p>
+    <p class="muted">
+      {{ a.company.sector_description }} · {{ a.company.hq_location }} · stage: {{ a.company.stage }}
+      · source: {{ r.source_file }} · {{ r.generated_at }}
+      · engine: {{ 'Claude Fable 5 (' + (a.engine.model_served or '?') + ')' if a.engine.mode == 'fable5' else 'heuristic (no API key)' }}
+    </p>
+    <p><strong>{{ a.recommendation.summary }}</strong> <span class="muted">(confidence: {{ a.recommendation.confidence }})</span></p>
+    {% for note in r.verdict_notes %}<div class="note">{{ note }}</div>{% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>ROI scenarios — {{ r.roi.segment_label }}</h2>
+    <p class="muted">Market CAGR {{ '%.0f' | format(r.roi.market_cagr * 100) }}% · momentum: {{ r.roi.momentum | replace('_',' ') }}
+      · hold {{ r.roi.hold_years }}y · basis: {{ r.roi.multiple_basis }}</p>
+    <p>{{ r.roi.trend_notes }}</p>
+    <table>
+      <tr><th>Scenario</th><th class="num">Growth /yr</th><th class="num">Exit multiple</th>
+          <th class="num">Exit revenue £m</th><th class="num">Exit EV £m</th>
+          <th class="num">Proceeds £m</th><th class="num">MOIC</th><th class="num">IRR</th></tr>
+      {% for key in ['bear','base','bull'] %}{% set s = r.roi.scenarios[key] %}
+      <tr>
+        <td>{{ s.label }}</td>
+        <td class="num">{{ '%.0f' | format(s.growth_rate * 100) }}%</td>
+        <td class="num">{{ s.exit_multiple }}x</td>
+        <td class="num">{{ s.revenue_exit_gbp_m }}</td>
+        <td class="num">{{ s.ev_exit_gbp_m }}</td>
+        <td class="num">{{ s.proceeds_gbp_m }}</td>
+        <td class="num"><strong>{{ s.moic }}x</strong></td>
+        <td class="num"><strong>{{ '%.1f' | format(s.irr * 100) }}%</strong></td>
+      </tr>
+      {% endfor %}
+      <tr>
+        <td><strong>Expected</strong> <span class="muted">(weighted {{ r.roi.expected.weights.bear }}/{{ r.roi.expected.weights.base }}/{{ r.roi.expected.weights.bull }})</span></td>
+        <td class="num" colspan="5"></td>
+        <td class="num"><strong>{{ r.roi.expected.moic }}x</strong></td>
+        <td class="num"><strong>{{ '%.1f' | format(r.roi.expected.irr * 100) }}%</strong></td>
+      </tr>
+    </table>
+    <h3>Hurdle check</h3>
+    <p>
+      <span class="badge {{ 'pass' if r.hurdle.meets_hurdle else 'fail' }}">{{ 'meets hurdle' if r.hurdle.meets_hurdle else 'below hurdle' }}</span>
+      Expected {{ r.hurdle.expected_moic }}x / {{ '%.0f' | format(r.hurdle.expected_irr * 100) }}% IRR
+      vs Gresham House growth-equity target {{ r.hurdle.target_moic }}x / {{ '%.0f' | format(r.hurdle.target_irr * 100) }}% IRR.
+    </p>
+    <h3>Model inputs</h3>
+    <p class="muted">Raise £{{ r.roi.inputs.raise_gbp_m }}m · post-money £{{ r.roi.inputs.post_money_gbp_m }}m
+      · entry revenue £{{ r.roi.inputs.entry_revenue_gbp_m }}m
+      · entry growth {{ '%.0f' | format(r.roi.inputs.entry_growth_rate * 100) }}%/yr
+      · ownership {{ '%.1f' | format(r.roi.inputs.ownership_at_entry * 100) }}%</p>
+    {% if r.roi.assumptions %}
+      <div class="note"><strong>Assumptions applied:</strong>
+        <ul>{% for x in r.roi.assumptions %}<li>{{ x }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% if a.financials.extraction_notes %}<p class="muted">Extraction: {{ a.financials.extraction_notes }}</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Policy screen <span class="badge {{ a.policy_check.overall }}">{{ a.policy_check.overall }}</span></h2>
+    {% if a.policy_check.exclusions_triggered %}
+      <h3>Exclusions triggered</h3>
+      <table>
+        <tr><th>Exclusion</th><th>Evidence</th></tr>
+        {% for e in a.policy_check.exclusions_triggered %}
+        <tr><td><span class="badge fail">{{ e.label }}</span></td><td>{{ e.evidence }}</td></tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+    {% if a.policy_check.checks %}
+      <table>
+        <tr><th>Check</th><th>Result</th><th>Rationale</th></tr>
+        {% for c in a.policy_check.checks %}
+        <tr><td>{{ c.name }}</td><td><span class="badge {{ c.result }}">{{ c.result }}</span></td><td>{{ c.rationale }}</td></tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+    <h3>Segment fit</h3>
+    <p><strong>{{ a.segment_fit.primary_segment }}</strong> — {{ a.segment_fit.rationale }}</p>
+  </div>
+
+  <div class="card">
+    <h2>Portfolio &amp; competitive fit</h2>
+    {% if a.portfolio_fit.synergies %}
+      <h3>Synergies with Gresham House platforms</h3>
+      <ul>{% for x in a.portfolio_fit.synergies %}<li>{{ x }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if a.portfolio_fit.conflicts %}
+      <h3>Conflicts</h3>
+      <ul>{% for x in a.portfolio_fit.conflicts %}<li>{{ x }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if a.portfolio_fit.competitor_overlap %}
+      <h3>Competitors likely to contest the deal</h3>
+      <table>
+        <tr><th>Competitor</th><th>Note</th></tr>
+        {% for c in a.portfolio_fit.competitor_overlap %}
+        <tr><td>{{ c.competitor }}</td><td>{{ c.note }}</td></tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+    {% if not (a.portfolio_fit.synergies or a.portfolio_fit.conflicts or a.portfolio_fit.competitor_overlap) %}
+      <p class="muted">No portfolio-fit observations.</p>
+    {% endif %}
+  </div>
+
+  {% if a.strengths or a.risks %}
+  <div class="card">
+    <h2>Strengths &amp; risks</h2>
+    {% if a.strengths %}<h3>Strengths</h3><ul>{% for x in a.strengths %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    {% if a.risks %}<h3>Risks</h3><ul>{% for x in a.risks %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endif %}
+
+  <p class="muted">Screening aid only — not investment advice. ROI scenarios are deterministic projections from
+    the assumptions in <code>data/market_trends.json</code>; policy per <code>data/gresham_house_policy.json</code>.</p>
+{% endblock %}

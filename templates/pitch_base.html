@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Gresham House — Pitch Screener{% endblock %}</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --border: rgba(11,11,11,0.10);
+    --accent: #2a78d6;
+    --status-good: #0ca30c;
+    --status-warning: #fab219;
+    --status-serious: #ec835a;
+    --status-critical: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --border: rgba(255,255,255,0.10);
+      --accent: #3987e5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  header.site { border-bottom: 1px solid var(--border); background: var(--surface-1); }
+  header.site .inner { max-width: 980px; margin: 0 auto; padding: 18px 20px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header.site h1 { font-size: 18px; margin: 0; }
+  header.site .sub { color: var(--text-muted); font-size: 13px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; margin: 18px 0; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  .card h3 { margin: 16px 0 6px; font-size: 14px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #fff; }
+  .badge.pursue, .badge.pass, .badge.good { background: var(--status-good); }
+  .badge.monitor, .badge.caution, .badge.unclear { background: var(--status-warning); color: #201a00; }
+  .badge.decline, .badge.fail { background: var(--status-critical); }
+  .muted { color: var(--text-muted); font-size: 13px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  .note { border-left: 3px solid var(--status-warning); padding: 8px 12px; background: color-mix(in srgb, var(--status-warning) 8%, transparent); border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px; }
+  .error { border-left: 3px solid var(--status-critical); padding: 8px 12px; background: color-mix(in srgb, var(--status-critical) 8%, transparent); border-radius: 0 6px 6px 0; margin: 10px 0; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <h1><a href="{{ url_for('index') }}" style="color:inherit">Gresham House — Pitch Screener</a></h1>
+    <span class="sub">policy screen · portfolio fit · market-trend ROI</span>
+  </div>
+</header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>
