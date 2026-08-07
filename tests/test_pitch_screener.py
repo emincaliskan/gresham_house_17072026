@@ -116,6 +116,26 @@ def test_flask_app(deck: Path):
     assert r.status_code == 400
 
 
+def test_basic_auth():
+    import base64
+    import os
+
+    import pitch_app
+
+    client = pitch_app.app.test_client()
+    os.environ["PITCH_APP_USER"] = "gh"
+    os.environ["PITCH_APP_PASS"] = "secret"
+    try:
+        assert client.get("/").status_code == 401
+        good = {"Authorization": "Basic " + base64.b64encode(b"gh:secret").decode()}
+        assert client.get("/", headers=good).status_code == 200
+        bad = {"Authorization": "Basic " + base64.b64encode(b"gh:wrong").decode()}
+        assert client.get("/", headers=bad).status_code == 401
+    finally:
+        del os.environ["PITCH_APP_USER"]
+        del os.environ["PITCH_APP_PASS"]
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         deck = Path(tmp) / "sample_pitch.pptx"
@@ -128,6 +148,8 @@ def main() -> int:
         print("ok: screen_document pipeline")
         test_flask_app(deck)
         print("ok: flask app routes")
+        test_basic_auth()
+        print("ok: basic auth gate")
     print("All pitch-screener tests passed.")
     return 0
 

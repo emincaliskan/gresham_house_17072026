@@ -33,6 +33,22 @@ app = Flask(__name__, template_folder=str(ROOT / "templates"))
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB
 
 
+@app.before_request
+def _basic_auth_gate():
+    """HTTP basic auth, enabled only when BOTH env vars are set (see render.yaml)."""
+    user = os.environ.get("PITCH_APP_USER")
+    password = os.environ.get("PITCH_APP_PASS")
+    if not (user and password):
+        return None
+    auth = request.authorization
+    if auth and auth.username == user and auth.password == password:
+        return None
+    return app.response_class(
+        "Authentication required.", 401,
+        {"WWW-Authenticate": 'Basic realm="Pitch Screener"'},
+    )
+
+
 @app.route("/")
 def index():
     reports = sorted(REPORT_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)

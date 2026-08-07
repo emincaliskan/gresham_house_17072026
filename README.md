@@ -127,14 +127,31 @@ over whatever is in that file, so the dashboard evolves with your inputs.
 
 ## Publishing on Render
 
-The repo ships a `render.yaml` Blueprint. One-time setup:
+The repo ships a `render.yaml` Blueprint defining **two services**:
+
+- `gresham-house-competitor-dashboard` — Static Site serving `dashboard/`.
+- `gresham-house-pitch-screener` — Python Web Service (gunicorn) running the
+  Pitch Screener app.
+
+One-time setup:
 
 1. Go to [dashboard.render.com](https://dashboard.render.com) → **New** →
    **Blueprint**, connect your GitHub account and pick this repository.
-2. Render reads `render.yaml` and creates a **Static Site** that builds with
-   `python3 src/build_dashboard.py` and publishes the `dashboard/` folder.
-3. Click **Apply**. You get a public `*.onrender.com` URL (custom domains
-   supported in the site's Settings).
+2. Render reads `render.yaml` and creates both services. For the Pitch
+   Screener it prompts for three environment variables:
+   - `ANTHROPIC_API_KEY` — required for the full Claude Fable 5 analysis
+     (without it the app runs in heuristic mode);
+   - `PITCH_APP_USER` / `PITCH_APP_PASS` — set both to put the app behind
+     HTTP basic auth (recommended: every upload spends API credit, so don't
+     leave it open to anyone with the URL).
+3. Click **Apply**. Each service gets a public `*.onrender.com` URL — the
+   screener's will be `https://gresham-house-pitch-screener.onrender.com`
+   (exact name shown in the service page; custom domains supported).
+
+Notes for the screener service: uploads and generated reports live on the
+instance's ephemeral disk, so they reset on redeploy (fine for screening;
+download the JSON if you need to keep it), and the free plan spins down when
+idle — the first request after a quiet spell takes ~30s to wake.
 
 After that, every push to the branch — including the automated commits from
 the *Refresh dashboard* GitHub Actions workflow — redeploys the site
