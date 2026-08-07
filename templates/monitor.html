@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GH Intelligence — Competitor Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='system-ui' font-size='13' font-weight='700' fill='%23fff'%3EGH%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;      /* Gresham House */
+    --series-2: #eb6834;      /* competitors */
+    --deemph: #b7b5ac;
+    --seq-100:#cde2fb; --seq-200:#9ec5f4; --seq-300:#6da7ec; --seq-400:#3987e5; --seq-500:#256abf; --seq-600:#184f95; --seq-700:#0d366b;
+    --status-good: #0ca30c;
+    --status-warning: #fab219;
+    --status-serious: #ec835a;
+    --status-critical: #d03b3b;
+    --delta-good: #006300;
+    --wash: rgba(42,120,214,0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1: #1a1a19; --page: #0d0d0d;
+      --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
+      --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5; --series-2: #d95926; --deemph: #52514e;
+      --delta-good: #0ca30c;
+      --wash: rgba(57,135,229,0.14);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1: #1a1a19; --page: #0d0d0d;
+    --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --series-2: #d95926; --deemph: #52514e;
+    --delta-good: #0ca30c;
+    --wash: rgba(57,135,229,0.14);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 20px 64px; }
+  a { color: inherit; }
+
+  /* ---- header ---- */
+  .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 18px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--series-1);
+    color: #fff; display: grid; place-items: center; font-weight: 750; font-size: 14px;
+  }
+  .topbar h1 { font-size: 19px; font-weight: 650; margin: 0; }
+  .topbar .meta { color: var(--text-muted); font-size: 12.5px; }
+  .topbar .spacer { flex: 1; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+    border-radius: 8px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { color: var(--text-primary); }
+  .btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn[disabled] { opacity: .55; cursor: default; }
+
+  /* ---- cards & layout ---- */
+  section.card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px 20px; margin-bottom: 16px;
+  }
+  section.card > h2 { font-size: 15px; font-weight: 650; margin: 0 0 2px; }
+  section.card > .sub { color: var(--text-muted); font-size: 12.5px; margin: 0 0 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+
+  /* ---- stat tiles ---- */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .tile .label { color: var(--text-muted); font-size: 12.5px; }
+  .tile .value { font-size: 30px; font-weight: 650; margin-top: 2px; }
+  .tile .note { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+  .tile .delta { font-size: 12.5px; font-weight: 650; }
+  .delta.up { color: var(--delta-good); }
+  .delta.down { color: var(--status-critical); }
+
+  /* ---- briefing ---- */
+  .brief p { margin: 0 0 10px; color: var(--text-secondary); }
+  .brief p:last-child { margin-bottom: 0; }
+  .brief .trend { border-left: 3px solid var(--series-1); padding: 2px 0 2px 12px; }
+
+  /* ---- priority actions ---- */
+  .action { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 13px 4px; border-top: 1px solid var(--grid); }
+  .action:first-of-type { border-top: 0; }
+  .badge {
+    width: 44px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; color: #fff;
+  }
+  .action .head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+  .action .head a { font-weight: 650; text-decoration: none; }
+  .action .head a:hover { text-decoration: underline; }
+  .action .who { color: var(--text-muted); font-size: 12.5px; }
+  .action .impl { color: var(--text-secondary); font-size: 13px; margin-top: 3px; }
+  .action .resp { font-size: 13px; margin-top: 4px; }
+  .action .resp b { font-weight: 650; }
+  .urg-label { font-size: 11.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--text-muted); display:block; text-align:center; margin-top:3px; }
+
+  .tag {
+    display: inline-block; border: 1px solid var(--border); border-radius: 999px;
+    padding: 0 9px; font-size: 11.5px; color: var(--text-secondary); line-height: 19px;
+    white-space: nowrap;
+  }
+
+  /* ---- filter row ---- */
+  .filters {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    margin: 22px 0 14px; position: sticky; top: 0; z-index: 5;
+    background: var(--page); padding: 10px 0;
+  }
+  .flabel { color: var(--text-muted); font-size: 12.5px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+    border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; min-height: 28px;
+  }
+  .chip:hover { color: var(--text-primary); }
+  .chip[aria-pressed="true"] { color: var(--text-primary); font-weight: 600; border-color: var(--text-muted); }
+  .chip[aria-pressed="true"]::before { content: "✓ "; font-weight: 700; }
+  select, input[type=search] {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+    border-radius: 8px; padding: 5px 9px; font: inherit; font-size: 13px; min-height: 28px;
+  }
+  input[type=search] { width: 180px; }
+
+  /* ---- feed ---- */
+  .feeditem { border-top: 1px solid var(--grid); padding: 11px 4px; }
+  .feeditem:first-child { border-top: 0; }
+  .feeditem .row1 { display: flex; gap: 8px 12px; align-items: baseline; flex-wrap: wrap; }
+  .feeditem .date { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 64px; }
+  .feeditem .co { font-weight: 650; font-size: 12.5px; min-width: 92px; }
+  .feeditem .co.gh { color: var(--series-1); }
+  .feeditem a.title { text-decoration: none; }
+  .feeditem a.title:hover { text-decoration: underline; }
+  .feeditem .src { color: var(--text-muted); font-size: 12px; }
+  .feeditem .more { color: var(--text-secondary); font-size: 12.5px; margin: 5px 0 0 76px; display: none; }
+  .feeditem.open .more { display: block; }
+  .feeditem .impl { color: var(--text-secondary); font-style: normal; }
+  .feeditem .impl::before { content: "→ "; color: var(--series-1); font-weight: 700; }
+  .urgdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 2px; }
+  .loadmore { margin: 12px auto 0; display: block; }
+
+  /* ---- charts ---- */
+  .panel h3 { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 0 8px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 0 0 6px; flex-wrap: wrap; }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch-line { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+  .chartwrap { position: relative; }
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 10; display: none;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14); padding: 8px 11px; font-size: 12.5px; min-width: 130px;
+  }
+  .tooltip .tt-title { color: var(--text-muted); font-size: 11.5px; margin-bottom: 4px; }
+  .tooltip .tt-row { display: flex; align-items: center; gap: 7px; }
+  .tooltip .tt-key { width: 12px; height: 2px; border-radius: 1px; }
+  .tooltip .tt-val { font-weight: 700; }
+  .tooltip .tt-name { color: var(--text-secondary); }
+
+  .barrow { display: grid; grid-template-columns: 130px 1fr 46px; align-items: center; min-height: 25px; gap: 8px; border-radius: 6px; }
+  .barrow:hover { background: var(--wash); }
+  .barrow .blabel { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barrow .blabel.gh { color: var(--text-primary); font-weight: 650; }
+  .barrow .btrack { position: relative; height: 16px; }
+  .barrow .bfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--deemph); min-width: 2px; }
+  .barrow .bfill.gh { background: var(--series-1); }
+  .barrow .bval { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+  .heat { display: grid; gap: 2px; font-size: 11.5px; overflow-x: auto; }
+  .heat .hcell { height: 26px; border-radius: 4px; display: grid; place-items: center; font-variant-numeric: tabular-nums; min-width: 34px; }
+  .heat .hlab { display: flex; align-items: center; font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+  .heat .hcol { color: var(--text-muted); font-size: 10.5px; display: flex; align-items: end; justify-content: center; text-align: center; line-height: 1.15; padding-bottom: 3px; overflow: hidden; }
+
+  .mover { display: flex; justify-content: space-between; gap: 10px; padding: 6px 4px; border-top: 1px solid var(--grid); font-size: 13px; }
+  .mover:first-child { border-top: 0; }
+  .mover .d { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---- compare table ---- */
+  .tablewrap { overflow-x: auto; }
+  table.cmp { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.cmp th {
+    text-align: left; color: var(--text-muted); font-size: 11.5px; font-weight: 650;
+    text-transform: uppercase; letter-spacing: .4px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+    border-bottom: 1px solid var(--baseline); user-select: none;
+  }
+  table.cmp th .arr { font-size: 10px; }
+  table.cmp td { padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  table.cmp td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  table.cmp th.num { text-align: right; }
+  table.cmp tr.gh td { background: var(--wash); font-weight: 600; }
+  .statusdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+  footer { color: var(--text-muted); font-size: 12px; margin-top: 26px; line-height: 1.7; }
+  footer a { color: var(--text-secondary); }
+  .feedhealth { color: var(--status-serious); }
+  .skeleton { color: var(--text-muted); padding: 40px 0; text-align: center; }
+  .refreshing { opacity: .55; transition: opacity .2s; }
+</style>
+</head>
+<body>
+<main id="app"><div class="skeleton">Loading intelligence…</div></main>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = (sel, root) => (root || document).querySelector(sel);
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined) node.setAttribute(k, v);
+  }
+  for (const c of children) if (c !== null && c !== undefined) {
+    node.append(c.nodeType ? c : document.createTextNode(c));
+  }
+  return node;
+}
+const fmtDate = iso => { const d = new Date(iso); return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }); };
+const fmtDateFull = iso => new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const daysAgo = iso => (Date.now() - new Date(iso)) / 86400000;
+
+/* theme toggle */
+function applyTheme(t) {
+  if (t) document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+  try { t ? localStorage.setItem("gh-theme", t) : localStorage.removeItem("gh-theme"); } catch {}
+}
+try { const saved = localStorage.getItem("gh-theme"); if (saved) applyTheme(saved); } catch {}
+
+/* urgency → status role. Status colors always ship icon + label, never color alone. */
+function urgencyRole(u) {
+  if (u >= 80) return { key: "act_now", label: "Act now", color: "var(--status-critical)" };
+  if (u >= 70) return { key: "this_month", label: "This month", color: "var(--status-serious)" };
+  if (u >= 60) return { key: "watch", label: "Watch", color: "var(--status-warning)" };
+  return { key: "monitor", label: "Monitor", color: "var(--status-good)" };
+}
+const AI_URGENCY = { act_now: { label: "Act now", color: "var(--status-critical)" }, this_month: { label: "This month", color: "var(--status-serious)" }, monitor: { label: "Monitor", color: "var(--status-warning)" } };
+
+/* ================= state ================= */
+let DB = null;                 // /api/intel payload
+const state = { days: 30, company: "all", category: "all", minUrg: 0, coreOnly: false, q: "", feedLimit: 50 };
+
+/* ================= data access ================= */
+function allItems() { return (DB.signals && DB.signals.items) || []; }
+function catLabels() { return (DB.signals && DB.signals.aggregates && DB.signals.aggregates.category_labels) || {}; }
+function companyInfo(name) { return (DB.universe.companies || []).find(c => c.short_name === name); }
+
+function filteredItems() {
+  const q = state.q.trim().toLowerCase();
+  return allItems().filter(it => {
+    if (daysAgo(it.published) > state.days) return false;
+    if (state.company !== "all" && it.company !== state.company) return false;
+    if (state.category !== "all" && it.category !== state.category) return false;
+    if (it.urgency < state.minUrg) return false;
+    if (state.coreOnly && !it.core && !it.is_gresham) return false;
+    if (q && !(it.title + " " + it.company + " " + (it.summary || "") + " " + it.source).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+/* ================= tooltip ================= */
+const tooltip = $("#tooltip");
+function showTooltip(x, y, title, rows) {
+  tooltip.replaceChildren(el("div", { class: "tt-title", text: title }),
+    ...rows.map(r => el("div", { class: "tt-row" },
+      el("span", { class: "tt-key", style: "background:" + (r.color || "transparent") }),
+      el("span", { class: "tt-val", text: r.value }),
+      el("span", { class: "tt-name", text: r.name }))));
+  tooltip.style.display = "block";
+  const w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+  const left = Math.min(x + 14, window.innerWidth - w - 10);
+  const top = Math.max(6, y - h - 12);
+  tooltip.style.left = left + window.scrollX + "px";
+  tooltip.style.top = top + window.scrollY + "px";
+}
+function hideTooltip() { tooltip.style.display = "none"; }
+
+/* ================= sections ================= */
+function buildHeader() {
+  const news = DB.news || {};
+  const refresh = DB.refresh || {};
+  const fetched = news.fetched_at ? fmtDateFull(news.fetched_at) : "never";
+  const refreshBtn = el("button", { class: "btn primary", onclick: triggerRefresh }, refresh.running ? "Refreshing…" : "↻ Refresh now");
+  if (refresh.running) refreshBtn.setAttribute("disabled", "");
+  return el("div", { class: "topbar" },
+    el("div", { class: "mark", text: "GH" }),
+    el("div", null,
+      el("h1", { text: "Competitor Intelligence" }),
+      el("div", { class: "meta", text: `Feeds fetched ${fetched} · ${news.item_count || 0} signals in window · ` + (refresh.interval_minutes > 0 ? `auto-refresh every ${refresh.interval_minutes}m` : "auto-refresh off") })),
+    el("div", { class: "spacer" }),
+    refreshBtn,
+    el("a", { class: "btn", href: "/analysis", text: "Strategic analysis" }),
+    el("button", { class: "btn", onclick: () => { const cur = document.documentElement.getAttribute("data-theme"); applyTheme(cur === "dark" ? "light" : cur === "light" ? null : "dark"); } }, "◐ Theme"),
+    el("a", { class: "btn", href: "/logout", text: "Sign out" }));
+}
+
+function buildTiles() {
+  const items = allItems().filter(it => !state.coreOnly || it.core || it.is_gresham);
+  const last7 = items.filter(it => daysAgo(it.published) <= 7);
+  const prior7 = items.filter(it => { const d = daysAgo(it.published); return d > 7 && d <= 14; });
+  const urgent = items.filter(it => !it.is_gresham && it.urgency >= 70 && daysAgo(it.published) <= 21);
+  const counts = {};
+  for (const it of items) if (!it.is_gresham && daysAgo(it.published) <= 30) counts[it.company] = (counts[it.company] || 0) + 1;
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  const policy = items.filter(it => it.category === "policy_regulation" && daysAgo(it.published) <= 30);
+
+  const delta = last7.length - prior7.length;
+  const deltaSpan = el("span", { class: "delta " + (delta >= 0 ? "up" : "down"), text: (delta >= 0 ? "▲ +" : "▼ ") + delta + " vs prior wk" });
+
+  return el("div", { class: "tiles" },
+    el("div", { class: "tile" }, el("div", { class: "label", text: "New signals, last 7 days" }), el("div", { class: "value", text: String(last7.length) }), el("div", { class: "note" }, deltaSpan)),
+    el("div", { class: "tile" }, el("div", { class: "label", text: "Priority signals live" }), el("div", { class: "value", text: String(urgent.length) }), el("div", { class: "note", text: "urgency ≥ 70, last 21 days" })),
+    el("div", { class: "tile" }, el("div", { class: "label", text: "Most active competitor, 30d" }), el("div", { class: "value", text: top ? top[0] : "—" }), el("div", { class: "note", text: top ? top[1] + " signals" : "no signals yet" })),
+    el("div", { class: "tile" }, el("div", { class: "label", text: "Policy & regulation, 30d" }), el("div", { class: "value", text: String(policy.length) }), el("div", { class: "note", text: "items touching GH markets" })));
+}
+
+function buildBriefing() {
+  const ai = DB.signals && DB.signals.ai;
+  const card = el("section", { class: "card brief" }, el("h2", { text: "Executive brief" }));
+  if (ai && ai.executive_brief) {
+    card.append(el("div", { class: "sub", text: "Generated by " + ((ai._meta && ai._meta.model_served) || "Claude") + (ai._meta ? " · " + fmtDateFull(ai._meta.generated_at) : "") }));
+    for (const para of ai.executive_brief.split(/\n\n+/)) card.append(el("p", { text: para }));
+    if (ai.trend_read) card.append(el("p", { class: "trend", text: ai.trend_read }));
+  } else {
+    card.append(el("div", { class: "sub", text: "Rule-based digest — set ANTHROPIC_API_KEY and ENABLE_AI=1 for the Claude Fable 5 analyst brief" }));
+    const items = allItems();
+    const wk = items.filter(it => daysAgo(it.published) <= 7 && !it.is_gresham);
+    const byCat = {};
+    for (const it of wk) byCat[it.category_label] = (byCat[it.category_label] || 0) + 1;
+    const catsTop = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, n]) => `${c.toLowerCase()} (${n})`).join(", ");
+    card.append(el("p", { text: wk.length ? `${wk.length} competitor signals in the last 7 days, led by ${catsTop}. The priority list below ranks what deserves attention first; open the strategic analysis for the full positioning view.` : "No competitor signals captured in the last 7 days. Run a refresh, or check feed health in the footer." }));
+  }
+  return card;
+}
+
+function buildActions() {
+  const ai = DB.signals && DB.signals.ai;
+  const card = el("section", { class: "card" },
+    el("h2", { text: "What needs attention" }),
+    el("div", { class: "sub", text: "Competitor moves ranked by urgency — with the implication for Gresham House and a suggested response" }));
+
+  const aiByCompetitor = {};
+  if (ai && ai.urgent_actions) for (const a of ai.urgent_actions) (aiByCompetitor[a.competitor] = aiByCompetitor[a.competitor] || []).push(a);
+
+  const rule = (DB.signals && DB.signals.urgent_actions) || [];
+  if (ai && ai.urgent_actions && ai.urgent_actions.length) {
+    for (const a of ai.urgent_actions) {
+      const u = AI_URGENCY[a.urgency] || AI_URGENCY.monitor;
+      card.append(el("div", { class: "action" },
+        el("div", null, el("div", { class: "badge", style: "background:" + u.color, text: "!" }), el("span", { class: "urg-label", text: u.label })),
+        el("div", null,
+          el("div", { class: "head" }, el("span", { style: "font-weight:650", text: a.headline }), el("span", { class: "who", text: a.competitor })),
+          el("div", { class: "impl", text: a.why_it_matters }),
+          el("div", { class: "resp" }, el("b", "Response: "), a.recommended_response))));
+    }
+    if (ai.watchlist && ai.watchlist.length) {
+      card.append(el("div", { class: "action" },
+        el("div", null, el("div", { class: "badge", style: "background:var(--status-good)", text: "◔" }), el("span", { class: "urg-label", text: "Watch" })),
+        el("div", null, el("div", { class: "head" }, el("span", { style: "font-weight:650", text: "Standing watchlist" })),
+          el("div", { class: "impl", text: ai.watchlist.join(" · ") }))));
+    }
+  } else if (rule.length) {
+    for (const it of rule.slice(0, 8)) {
+      const u = urgencyRole(it.urgency);
+      card.append(el("div", { class: "action" },
+        el("div", null, el("div", { class: "badge", style: "background:" + u.color, text: String(it.urgency) }), el("span", { class: "urg-label", text: u.label })),
+        el("div", null,
+          el("div", { class: "head" },
+            it.link ? el("a", { href: it.link, target: "_blank", rel: "noopener", text: it.title }) : el("span", { style: "font-weight:650", text: it.title }),
+            el("span", { class: "who", text: `${it.company} · ${it.source} · ${fmtDate(it.published)}` }),
+            el("span", { class: "tag", text: it.category_label })),
+          it.implication ? el("div", { class: "impl", text: it.implication }) : null)));
+    }
+  } else {
+    card.append(el("p", { class: "sub", text: "Nothing urgent right now. That is also information." }));
+  }
+  return card;
+}
+
+function buildFilters() {
+  const cats = catLabels();
+  const companies = (DB.universe.companies || []).map(c => c.short_name);
+  const row = el("div", { class: "filters" }, el("span", { class: "flabel", text: "Range" }));
+  for (const d of [7, 30, 60, 120]) {
+    row.append(el("button", { class: "chip", "aria-pressed": String(state.days === d), onclick: () => { state.days = d; renderBody(); } }, d + "d"));
+  }
+  const coSel = el("select", { onchange: e => { state.company = e.target.value; renderBody(); } },
+    el("option", { value: "all", text: "All companies" }),
+    ...companies.map(c => el("option", { value: c, text: c, selected: state.company === c ? "" : null })));
+  coSel.value = state.company;
+  const catSel = el("select", { onchange: e => { state.category = e.target.value; renderBody(); } },
+    el("option", { value: "all", text: "All categories" }),
+    ...Object.entries(cats).map(([k, v]) => el("option", { value: k, text: v })));
+  catSel.value = state.category;
+  row.append(coSel, catSel,
+    el("button", { class: "chip", "aria-pressed": String(state.coreOnly), onclick: () => { state.coreOnly = !state.coreOnly; renderBody(); } }, "Top-10 rivals"),
+    el("button", { class: "chip", "aria-pressed": String(state.minUrg >= 60), onclick: () => { state.minUrg = state.minUrg >= 60 ? 0 : 60; renderBody(); } }, "Urgent only"),
+    el("input", { type: "search", placeholder: "Search signals…", value: state.q, oninput: e => { state.q = e.target.value; renderBody(); } }));
+  return row;
+}
+
+function buildFeed(items) {
+  const card = el("section", { class: "card" },
+    el("h2", { text: "Live intelligence feed" }),
+    el("div", { class: "sub", text: `${items.length} signals match — click a row for the summary and the “so what” for GH` }));
+  if (!items.length) { card.append(el("p", { class: "sub", text: "No signals match the current filters." })); return card; }
+  for (const it of items.slice(0, state.feedLimit)) {
+    const u = urgencyRole(it.urgency);
+    const row = el("div", { class: "feeditem", tabindex: "0" },
+      el("div", { class: "row1" },
+        el("span", { class: "date", text: fmtDate(it.published) }),
+        el("span", { class: "co" + (it.is_gresham ? " gh" : ""), text: it.company }),
+        el("span", { title: u.label + " · urgency " + it.urgency },
+          el("span", { class: "urgdot", style: "background:" + u.color }), el("span", { class: "src", text: String(it.urgency) })),
+        el("span", { class: "tag", text: it.category_label }),
+        it.link ? el("a", { class: "title", href: it.link, target: "_blank", rel: "noopener", text: it.title }) : el("span", { text: it.title }),
+        el("span", { class: "src", text: it.source })),
+      el("div", { class: "more" },
+        it.summary ? el("div", { text: it.summary }) : null,
+        it.implication ? el("div", { class: "impl", text: it.implication }) : null));
+    row.addEventListener("click", e => { if (e.target.tagName !== "A") row.classList.toggle("open"); });
+    row.addEventListener("keydown", e => { if (e.key === "Enter") row.classList.toggle("open"); });
+    card.append(row);
+  }
+  if (items.length > state.feedLimit) {
+    card.append(el("button", { class: "btn loadmore", onclick: () => { state.feedLimit += 50; renderBody(); } }, `Show more (${items.length - state.feedLimit} left)`));
+  }
+  return card;
+}
+
+/* ---- weekly volume line chart: GH vs competitors ---- */
+function weekStart(d) { const dt = new Date(d); const day = (dt.getUTCDay() + 6) % 7; dt.setUTCDate(dt.getUTCDate() - day); dt.setUTCHours(0, 0, 0, 0); return dt; }
+function buildVolumeChart(items) {
+  const end = weekStart(new Date());
+  const weeks = [];
+  const nWeeks = Math.max(2, Math.ceil(state.days / 7));
+  for (let i = nWeeks - 1; i >= 0; i--) { const d = new Date(end); d.setUTCDate(d.getUTCDate() - 7 * i); weeks.push(d); }
+  const gh = new Array(weeks.length).fill(0), comp = new Array(weeks.length).fill(0);
+  for (const it of items) {
+    const w = weekStart(new Date(it.published)).getTime();
+    const idx = weeks.findIndex(d => d.getTime() === w);
+    if (idx < 0) continue;
+    (it.is_gresham ? gh : comp)[idx]++;
+  }
+  const maxY = Math.max(1, ...gh, ...comp);
+  const W = 520, H = 190, padL = 30, padR = 74, padT = 12, padB = 24;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const x = i => padL + (weeks.length === 1 ? iw / 2 : i * iw / (weeks.length - 1));
+  const y = v => padT + ih - (v / maxY) * ih;
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.width = "100%"; svg.style.display = "block";
+
+  const yTicks = maxY <= 5 ? maxY : 4;
+  for (let t = 0; t <= yTicks; t++) {
+    const v = Math.round(maxY * t / yTicks);
+    const line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", padL); line.setAttribute("x2", W - padR);
+    line.setAttribute("y1", y(v)); line.setAttribute("y2", y(v));
+    line.setAttribute("stroke", t === 0 ? "var(--baseline)" : "var(--grid)"); line.setAttribute("stroke-width", "1");
+    svg.append(line);
+    const lab = document.createElementNS(svgNS, "text");
+    lab.setAttribute("x", padL - 6); lab.setAttribute("y", y(v) + 3.5);
+    lab.setAttribute("text-anchor", "end"); lab.setAttribute("font-size", "10"); lab.setAttribute("fill", "var(--text-muted)");
+    lab.textContent = String(v); svg.append(lab);
+  }
+  weeks.forEach((w, i) => {
+    if (weeks.length > 8 && i % 2) return;
+    const lab = document.createElementNS(svgNS, "text");
+    lab.setAttribute("x", x(i)); lab.setAttribute("y", H - 8);
+    lab.setAttribute("text-anchor", "middle"); lab.setAttribute("font-size", "10"); lab.setAttribute("fill", "var(--text-muted)");
+    lab.textContent = w.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    svg.append(lab);
+  });
+
+  const series = [
+    { name: "Competitors", data: comp, color: "var(--series-2)" },
+    { name: "Gresham House", data: gh, color: "var(--series-1)" },
+  ];
+  for (const s of series) {
+    const pts = s.data.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+    const area = document.createElementNS(svgNS, "polygon");
+    area.setAttribute("points", `${x(0)},${y(0)} ${pts} ${x(weeks.length - 1)},${y(0)}`);
+    area.setAttribute("fill", s.color); area.setAttribute("opacity", "0.10");
+    svg.append(area);
+    const line = document.createElementNS(svgNS, "polyline");
+    line.setAttribute("points", pts); line.setAttribute("fill", "none");
+    line.setAttribute("stroke", s.color); line.setAttribute("stroke-width", "2");
+    line.setAttribute("stroke-linejoin", "round"); line.setAttribute("stroke-linecap", "round");
+    svg.append(line);
+    const endDot = document.createElementNS(svgNS, "circle");
+    endDot.setAttribute("cx", x(weeks.length - 1)); endDot.setAttribute("cy", y(s.data[s.data.length - 1]));
+    endDot.setAttribute("r", "4"); endDot.setAttribute("fill", s.color);
+    endDot.setAttribute("stroke", "var(--surface-1)"); endDot.setAttribute("stroke-width", "2");
+    svg.append(endDot);
+    const lab = document.createElementNS(svgNS, "text");
+    lab.setAttribute("x", x(weeks.length - 1) + 8); lab.setAttribute("y", y(s.data[s.data.length - 1]) + 3.5);
+    lab.setAttribute("font-size", "11"); lab.setAttribute("fill", "var(--text-secondary)");
+    lab.textContent = s.name === "Gresham House" ? "GH" : s.name;
+    svg.append(lab);
+  }
+
+  /* crosshair + tooltip */
+  const cross = document.createElementNS(svgNS, "line");
+  cross.setAttribute("y1", padT); cross.setAttribute("y2", padT + ih);
+  cross.setAttribute("stroke", "var(--baseline)"); cross.setAttribute("stroke-width", "1");
+  cross.setAttribute("visibility", "hidden");
+  svg.append(cross);
+  const wrap = el("div", { class: "chartwrap" }, svg);
+  svg.addEventListener("pointermove", ev => {
+    const rect = svg.getBoundingClientRect();
+    const px = (ev.clientX - rect.left) * (W / rect.width);
+    let best = 0, bestD = Infinity;
+    weeks.forEach((_, i) => { const d = Math.abs(x(i) - px); if (d < bestD) { bestD = d; best = i; } });
+    cross.setAttribute("x1", x(best)); cross.setAttribute("x2", x(best));
+    cross.setAttribute("visibility", "visible");
+    showTooltip(ev.clientX, ev.clientY, "Week of " + weeks[best].toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+      series.slice().reverse().map(s => ({ color: s.color, value: String(s.data[best]), name: s.name })));
+  });
+  svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTooltip(); });
+
+  return el("div", { class: "panel" },
+    el("h3", { text: "Weekly signal volume" }),
+    el("div", { class: "legend" },
+      el("span", { class: "key" }, el("span", { class: "swatch-line", style: "background:var(--series-1)" }), "Gresham House"),
+      el("span", { class: "key" }, el("span", { class: "swatch-line", style: "background:var(--series-2)" }), "Competitors")),
+    wrap);
+}
+
+function buildShareOfVoice(items) {
+  const counts = {};
+  for (const it of items) counts[it.company] = (counts[it.company] || 0) + 1;
+  let rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (rows.length > 12) {
+    const rest = rows.slice(11).reduce((s, r) => s + r[1], 0);
+    rows = rows.slice(0, 11); rows.push(["Other", rest]);
+  }
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  const panel = el("div", { class: "panel" }, el("h3", { text: "Share of voice — signals in range" }));
+  for (const [name, count] of rows) {
+    const isGH = name === "Gresham House";
+    const row = el("div", { class: "barrow", tabindex: "0" },
+      el("span", { class: "blabel" + (isGH ? " gh" : ""), text: name }),
+      el("div", { class: "btrack" }, el("div", { class: "bfill" + (isGH ? " gh" : ""), style: `width:${(count / max) * 100}%` })),
+      el("span", { class: "bval", text: String(count) }));
+    row.addEventListener("pointermove", ev => {
+      const catCounts = {};
+      for (const it of items) if (it.company === name) catCounts[it.category_label] = (catCounts[it.category_label] || 0) + 1;
+      const top = Object.entries(catCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      showTooltip(ev.clientX, ev.clientY, name, top.map(([c, n]) => ({ color: isGH ? "var(--series-1)" : "var(--deemph)", value: String(n), name: c })));
+    });
+    row.addEventListener("pointerleave", hideTooltip);
+    panel.append(row);
+  }
+  if (!rows.length) panel.append(el("p", { class: "sub", text: "No data in range." }));
+  return panel;
+}
+
+const SEQ_STEPS = ["var(--seq-100)", "var(--seq-200)", "var(--seq-300)", "var(--seq-400)", "var(--seq-500)", "var(--seq-600)", "var(--seq-700)"];
+const CAT_SHORT = { ma_corporate: "M&A", fundraising: "Raise", fund_launch: "Launch", policy_regulation: "Policy", distribution_retail: "Retail", deals_investments: "Deals", results_nav: "Results", people: "People", esg_report: "ESG" };
+function buildHeatmap(items) {
+  const cats = Object.entries(catLabels()).filter(([k]) => k !== "other");
+  const counts = {}; const totals = {};
+  for (const it of items) {
+    counts[it.company] = counts[it.company] || {};
+    counts[it.company][it.category] = (counts[it.company][it.category] || 0) + 1;
+    totals[it.company] = (totals[it.company] || 0) + 1;
+  }
+  const companies = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 10).map(r => r[0]);
+  const max = Math.max(1, ...companies.flatMap(c => cats.map(([k]) => (counts[c] && counts[c][k]) || 0)));
+  const grid = el("div", { class: "heat", style: `grid-template-columns: 110px repeat(${cats.length}, minmax(38px,1fr));` });
+  grid.append(el("span"));
+  for (const [key, label] of cats) grid.append(el("span", { class: "hcol", title: label, text: CAT_SHORT[key] || label }));
+  for (const co of companies) {
+    grid.append(el("span", { class: "hlab", text: co }));
+    for (const [key, label] of cats) {
+      const v = (counts[co] && counts[co][key]) || 0;
+      const stepIdx = v === 0 ? -1 : Math.min(SEQ_STEPS.length - 1, Math.floor((v / max) * SEQ_STEPS.length));
+      const bg = stepIdx < 0 ? "transparent" : SEQ_STEPS[stepIdx];
+      const ink = stepIdx >= 3 ? "#ffffff" : "var(--text-primary)";
+      const cell = el("div", { class: "hcell", style: `background:${bg};color:${ink};${stepIdx < 0 ? "border:1px solid var(--grid);" : ""}`, tabindex: "0", text: v ? String(v) : "" });
+      cell.addEventListener("pointermove", ev => showTooltip(ev.clientX, ev.clientY, co, [{ color: "var(--seq-400)", value: String(v), name: label }]));
+      cell.addEventListener("pointerleave", hideTooltip);
+      grid.append(cell);
+    }
+  }
+  const panel = el("div", { class: "panel" }, el("h3", { text: "Activity mix — company × signal type" }), grid);
+  if (!companies.length) panel.append(el("p", { class: "sub", text: "No data in range." }));
+  return panel;
+}
+
+function buildMovers() {
+  const items = allItems().filter(it => !it.is_gresham &&
+    (state.company === "all" || it.company === state.company) &&
+    (state.category === "all" || it.category === state.category) &&
+    (!state.coreOnly || it.core));
+  const m = {};
+  for (const it of items) {
+    const d = daysAgo(it.published);
+    if (d <= 14) (m[it.company] = m[it.company] || [0, 0])[0]++;
+    else if (d <= 28) (m[it.company] = m[it.company] || [0, 0])[1]++;
+  }
+  const rows = Object.entries(m).map(([c, [a, b]]) => ({ c, a, b, d: a - b }))
+    .sort((x, y) => y.d - x.d);
+  const panel = el("div", { class: "panel" }, el("h3", { text: "Momentum — last 14 days vs prior 14" }));
+  for (const r of rows.slice(0, 8)) {
+    panel.append(el("div", { class: "mover" },
+      el("span", { text: r.c }),
+      el("span", null,
+        el("span", { class: "src", text: `${r.a} vs ${r.b} ` }),
+        el("span", { class: "d", style: "color:" + (r.d > 0 ? "var(--delta-good)" : r.d < 0 ? "var(--status-critical)" : "var(--text-muted)"), text: (r.d > 0 ? "▲ +" : r.d < 0 ? "▼ " : "= ") + r.d }))));
+  }
+  if (!rows.length) panel.append(el("p", { class: "sub", text: "No data yet." }));
+  return panel;
+}
+
+function buildTrends(items) {
+  return el("section", { class: "card" },
+    el("h2", { text: "Trends" }),
+    el("div", { class: "sub", text: "Scoped by the filters above" }),
+    el("div", { class: "grid2" }, buildVolumeChart(items), buildShareOfVoice(items)),
+    el("div", { class: "grid2", style: "margin-top:20px" }, buildHeatmap(items), buildMovers()));
+}
+
+/* ---- compare table ---- */
+let cmpSort = { key: "aum", dir: -1 };
+function buildCompare(items) {
+  const assess = {};
+  if (DB.analysis && DB.analysis.competitor_assessments) {
+    for (const a of DB.analysis.competitor_assessments) assess[a.name] = a;
+  }
+  const sigCount = {};
+  for (const it of items) sigCount[it.company] = (sigCount[it.company] || 0) + 1;
+  const segLabels = {};
+  for (const s of (DB.universe.segments || [])) segLabels[s.key] = s.label;
+  const gh = (DB.universe.companies || []).find(c => c.is_gresham);
+  const ghSegs = new Set(gh ? gh.segments : []);
+
+  let rows = (DB.universe.companies || []).map(c => {
+    const a = Object.values(assess).find(x => x.name === c.name || x.name === c.short_name);
+    return {
+      c, name: c.short_name, tier: c.tier, aum: c.aum_gbp_bn,
+      flows: c.flows_trend, overlap: c.is_gresham ? ghSegs.size : c.segments.filter(s => ghSegs.has(s)).length,
+      threat: a ? a.threat_level : null, momentum: a ? a.momentum : null,
+      signals: sigCount[c.short_name] || 0, isGH: !!c.is_gresham,
+    };
+  });
+  const dir = cmpSort.dir;
+  rows.sort((x, y) => {
+    if (x.isGH) return -1; if (y.isGH) return 1;
+    const a = x[cmpSort.key], b = y[cmpSort.key];
+    if (a == null) return 1; if (b == null) return -1;
+    return (typeof a === "string" ? a.localeCompare(b) : a - b) * dir;
+  });
+
+  const TH = (label, key, num) => {
+    const th = el("th", { class: num ? "num" : null, onclick: () => { cmpSort = { key, dir: cmpSort.key === key ? -cmpSort.dir : -1 }; renderBody(); } }, label);
+    if (cmpSort.key === key) th.append(el("span", { class: "arr", text: cmpSort.dir < 0 ? " ▼" : " ▲" }));
+    return th;
+  };
+  const threatCell = t => {
+    if (!t) return el("td", { text: "—" });
+    const color = t === "high" ? "var(--status-critical)" : t === "medium" ? "var(--status-warning)" : "var(--status-good)";
+    return el("td", null, el("span", { class: "statusdot", style: "background:" + color }), t);
+  };
+  const table = el("table", { class: "cmp" },
+    el("thead", null, el("tr", null,
+      TH("Company", "name"), TH("Tier", "tier"), TH("AUM £bn", "aum", true),
+      TH("Flows", "flows"), TH("Segment overlap", "overlap", true),
+      TH("Threat", "threat"), TH("Momentum", "momentum"), TH("Signals in range", "signals", true))),
+    el("tbody", null, ...rows.map(r => el("tr", { class: r.isGH ? "gh" : null },
+      el("td", { text: r.name + (r.isGH ? " (us)" : "") }),
+      el("td", { text: r.tier || "—" }),
+      el("td", { class: "num", text: r.aum != null ? r.aum.toFixed(1) : "—" }),
+      el("td", { text: r.flows || "—" }),
+      el("td", { class: "num", text: r.isGH ? "•" : `${r.overlap}/${ghSegs.size}` }),
+      r.isGH ? el("td", { text: "—" }) : threatCell(r.threat),
+      el("td", { text: r.momentum || "—" }),
+      el("td", { class: "num", text: String(r.signals) })))));
+
+  return el("section", { class: "card" },
+    el("h2", { text: "Peer comparison" }),
+    el("div", { class: "sub", text: "Curated fundamentals + latest strategic assessment (threat/momentum from the Fable 5 analysis) — click a column to sort. AUM bases differ by firm; see the strategic analysis page for the caveats." }),
+    el("div", { class: "tablewrap" }, table));
+}
+
+function buildFooter() {
+  const status = (DB.news && DB.news.feed_status) || {};
+  const bad = [];
+  for (const [co, feeds] of Object.entries(status)) {
+    for (const [feed, s] of Object.entries(feeds)) if (s !== "ok") bad.push(`${co} (${feed})`);
+  }
+  const refresh = DB.refresh || {};
+  const foot = el("footer", null,
+    el("div", null, "Signals: public news via Google News RSS + configured company feeds (data/feeds.json). Classification and urgency are heuristic; the executive brief is AI-generated when enabled. Not investment advice."),
+    refresh.last_run ? el("div", { text: `Last pipeline run ${fmtDateFull(refresh.last_run)} — ${refresh.last_status || "?"}` }) : null);
+  if (bad.length) foot.append(el("div", { class: "feedhealth", text: "⚠ Feeds failing: " + bad.slice(0, 6).join(", ") + (bad.length > 6 ? ` +${bad.length - 6} more` : "") + " — signals may be stale for these." }));
+  return foot;
+}
+
+/* ================= render ================= */
+function renderBody() {
+  const items = filteredItems();
+  const zones = { filters: buildFilters(), feed: buildFeed(items), trends: buildTrends(items), compare: buildCompare(items) };
+  for (const [id, node] of Object.entries(zones)) {
+    node.id = "zone-" + id;
+    const cur = document.getElementById("zone-" + id);
+    if (cur) cur.replaceWith(node);
+  }
+}
+
+function renderAll() {
+  const app = $("#app");
+  app.replaceChildren(buildHeader(), buildBriefing(), buildTiles(), buildActions());
+  const f = buildFilters(); f.id = "zone-filters"; app.append(f);
+  const items = filteredItems();
+  const feed = buildFeed(items); feed.id = "zone-feed"; app.append(feed);
+  const tr = buildTrends(items); tr.id = "zone-trends"; app.append(tr);
+  const cmp = buildCompare(items); cmp.id = "zone-compare"; app.append(cmp);
+  app.append(buildFooter());
+}
+
+async function load(soft) {
+  if (soft) document.body.classList.add("refreshing");
+  try {
+    const resp = await fetch("/api/intel", { credentials: "same-origin" });
+    if (resp.status === 401) { location.href = "/login"; return; }
+    DB = await resp.json();
+    renderAll();
+  } catch (err) {
+    if (!DB) $("#app").replaceChildren(el("div", { class: "skeleton", text: "Failed to load: " + err.message }));
+  } finally {
+    document.body.classList.remove("refreshing");
+  }
+}
+
+async function triggerRefresh() {
+  try { await fetch("/api/refresh", { method: "POST", credentials: "same-origin" }); } catch {}
+  const poll = setInterval(async () => {
+    await load(true);
+    if (!(DB.refresh && DB.refresh.running)) clearInterval(poll);
+  }, 5000);
+  setTimeout(() => clearInterval(poll), 300000);
+  load(true);
+}
+
+load(false);
+setInterval(() => load(true), 5 * 60 * 1000);
+</script>
+</body>
+</html>

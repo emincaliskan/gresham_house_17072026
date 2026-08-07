@@ -1,117 +1,126 @@
-# Gresham House — Competitor Analysis Dashboard
+# Gresham House — Competitor Intelligence Monitor
 
-An on-demand competitor-intelligence dashboard for **Gresham House**, the UK
-specialist alternative asset manager (forestry & natural capital, new energy /
-battery storage, private equity & VCTs, public equity, real assets and
-sustainable infrastructure).
+A login-protected web app that continuously watches **Gresham House** and its
+competitor universe (Foresight, Octopus, Schroders Greencoat, Impax, Liontrust,
+ICG, Triple Point, Downing, Gore Street, Stafford and more) across public news
+and RSS sources — then turns the raw flow into **classified signals, urgency
+scores, trends, peer comparisons and "what should GH do about it" actions**.
 
-Every refresh runs a deep analyst pass over the peer universe using
-**Claude Fable 5** (`claude-fable-5`, Anthropic's most capable model) and
-rebuilds a self-contained HTML dashboard comparing Gresham House against
-larger and smaller competitors, with market-share opportunities ranked and
-scored.
+Two layers, one app:
+
+1. **Live intel monitor** (`/`) — refreshed automatically every few hours:
+   priority actions ranked by urgency, a filterable live feed, weekly volume
+   and share-of-voice trends, an activity heatmap, momentum movers, and a peer
+   comparison table.
+2. **Strategic analysis** (`/analysis`) — the deep Claude Fable 5 analyst pass
+   over curated fundamentals: head-to-heads, segment battlegrounds, ranked
+   market-share opportunities.
 
 ## What's inside
 
 ```
 data/companies.json      Curated peer dataset (tickers, AUM, segments, financials)
-data/market_data.json    Latest fetched market quotes (optional, refreshed per run)
-data/analysis.json       Latest Claude Fable 5 analyst output
-src/fetch_market_data.py Pulls live quotes for the public tickers (Yahoo Finance)
-src/run_analysis.py      The Fable 5 analysis engine
-src/build_dashboard.py   Renders dashboard/index.html from data + analysis
-dashboard/index.html     The dashboard (self-contained, open in any browser)
-.github/workflows/       Manual + weekly refresh via GitHub Actions
+data/feeds.json          Monitoring config: news queries + RSS feeds per company
+data/news.json           Rolling news window (raw items, deduped)
+data/signals.json        Classified signals: categories, urgency, implications, trends
+data/analysis.json       Latest Claude Fable 5 strategic analysis
+src/fetch_news.py        Polls Google News RSS (UK) + configured feeds per company
+src/analyze_news.py      Classifies + scores signals; optional Fable 5 exec brief
+src/app.py               Flask app: login, monitor UI, JSON API, background refresh
+src/fetch_market_data.py Live quotes for the public tickers (Yahoo Finance)
+src/run_analysis.py      The Fable 5 strategic-analysis engine
+src/build_dashboard.py   Renders dashboard/index.html (the /analysis page)
+templates/monitor.html   The monitor UI (self-contained, no build step)
+templates/login.html     Login page
+.github/workflows/       Scheduled refresh jobs (intel 3x daily, strategy weekly)
+render.yaml              One-click deploy of the protected app on Render
 ```
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-ant-...   # your key
 
-make refresh        # fetch market data → run Fable 5 analysis → rebuild dashboard
-open dashboard/index.html
+make intel          # fetch news feeds -> classify -> data/signals.json
+make serve          # http://localhost:8000  (password: gresham-house)
 ```
 
-Individual steps:
+Set a real password and enable the AI brief:
 
 ```bash
-make fetch          # market data only (no API key needed)
-make analyze        # Claude Fable 5 analysis only
-make build          # rebuild the HTML from whatever is in data/
+export DASHBOARD_PASSWORD="something-strong"
+export ANTHROPIC_API_KEY=sk-ant-...
+export ENABLE_AI=1        # background refreshes also regenerate the exec brief
+make serve
 ```
 
-## Refreshing "any time I want"
+All make targets:
 
-Three ways:
+| Target | What it does |
+|---|---|
+| `make intel` | `news` + `signals`: poll feeds, classify, score, aggregate |
+| `make news` | fetch RSS/news only |
+| `make signals` | classify only (add `--no-ai` by running the script directly) |
+| `make serve` | run the login-protected app |
+| `make refresh` | strategic layer: market data → Fable 5 analysis → `/analysis` page |
 
-1. **Locally** — `make refresh` whenever you like.
-2. **GitHub Actions (manual)** — the *Refresh dashboard* workflow has a
-   `workflow_dispatch` trigger: go to Actions → Refresh dashboard → Run
-   workflow. Requires the `ANTHROPIC_API_KEY` repository secret.
-3. **GitHub Actions (scheduled)** — the same workflow also runs weekly
-   (Monday 06:30 UTC) so the dashboard never goes stale.
+## How the signal engine works
 
-Each run commits the refreshed `data/` and `dashboard/index.html` back to the
-branch it ran on.
+- **Sources** — per-company Google News RSS (UK edition) queries plus any
+  direct RSS/Atom feeds listed in `data/feeds.json`. Feed failures never kill
+  a run; they surface as feed-health warnings in the app footer. Social pages
+  (LinkedIn/X) are linked per company in `feeds.json` but not scraped — their
+  ToS make polling unreliable; the news layer catches the substance.
+- **Classification** — rule-based patterns over title+summary into: M&A /
+  corporate, fundraising, fund launches, policy & regulation, distribution /
+  retail, deals / portfolio, results / NAV / flows, people moves, ESG.
+- **Urgency 0–100** — category base score, boosted by deal-size mentions
+  (£bn/£m), recency, whether the company is in the core top-10 rival set, peer
+  tier, and segment overlap with GH (forestry, BESS, VCTs, public equity,
+  housing, sustainable infra).
+- **Implications** — every competitor signal gets a "so what for Gresham
+  House" line from category templates; with `ANTHROPIC_API_KEY` set, Claude
+  Fable 5 (`claude-fable-5`, structured output, server-side refusal fallback)
+  writes the executive brief, sharper urgent actions with recommended
+  responses, and a watchlist.
+- **Aggregates** — weekly volume, share of voice, category-mix heatmap and
+  14-day momentum, all recomputed client-side against the active filters.
 
-## The analysis engine
+## Keeping it fresh
 
-`src/run_analysis.py` calls the Claude API with:
+- **In-app** — the Flask app refreshes feeds in a background thread every
+  `REFRESH_MINUTES` (default 180), and the *Refresh now* button triggers an
+  immediate pass.
+- **GitHub Actions** — *Refresh intel feeds* runs three times a day (and on
+  demand) and commits `data/news.json` + `data/signals.json`; *Refresh
+  dashboard* runs the weekly Fable 5 strategic pass. Both need the
+  `ANTHROPIC_API_KEY` repository secret for the AI layers; without it the
+  rule-based signals still refresh.
+- **Render** — `render.yaml` deploys the protected app; every commit (incl.
+  the Actions refreshes) auto-deploys. Set `DASHBOARD_PASSWORD` in the Render
+  dashboard before sharing the URL.
 
-- **Model:** `claude-fable-5` — always, as requested. Thinking is always on
-  for Fable 5 (no `thinking` parameter is sent), with `effort: high`.
-- **Refusal fallback:** the server-side fallback to `claude-opus-4-8`
-  (`server-side-fallback-2026-06-01` beta) is enabled by default, so a
-  safety-classifier false positive never kills a refresh. Remove
-  `--no-fallback` guard in the script if you want to disable it.
-- **Structured output:** a JSON schema is enforced via
-  `output_config.format`, so the dashboard build never has to parse
-  free-form prose.
-- **Streaming** with `get_final_message()` to avoid HTTP timeouts on long
-  analyst passes.
+> **Note on this environment:** the initial `data/news.json` was seeded via
+> web search on 2026-08-07 (real headlines, links and dates) because the
+> sandbox that built this app cannot reach news domains directly. The first
+> `make news` / Actions run from a normal network replaces it with live RSS
+> output using the exact same schema.
 
-The prompt makes the model act as a sector-specialist investment banker:
-per-competitor head-to-heads, positioning, and a ranked list of market-share
-opportunities with sizing, rationale, difficulty and time horizon.
+## Updating the universe
 
-## Updating the peer universe
-
-Edit `data/companies.json` — add/remove a competitor or update fundamentals
-(AUM, revenue, segments), then `make refresh`. The analysis always reasons
-over whatever is in that file, so the dashboard evolves with your inputs.
-
-## Publishing on Render
-
-The repo ships a `render.yaml` Blueprint. One-time setup:
-
-1. Go to [dashboard.render.com](https://dashboard.render.com) → **New** →
-   **Blueprint**, connect your GitHub account and pick this repository.
-2. Render reads `render.yaml` and creates a **Static Site** that builds with
-   `python3 src/build_dashboard.py` and publishes the `dashboard/` folder.
-3. Click **Apply**. You get a public `*.onrender.com` URL (custom domains
-   supported in the site's Settings).
-
-After that, every push to the branch — including the automated commits from
-the *Refresh dashboard* GitHub Actions workflow — redeploys the site
-automatically. So the full loop is: Actions runs Claude Fable 5 weekly (or on
-demand) → commits refreshed data → Render redeploys within a minute or two.
-Static sites are free on Render.
-
-**Access control:** a Render static site is public to anyone with the URL.
-This dashboard contains competitive strategy analysis, so if that matters,
-either keep the URL private, or deploy it as a small authenticated web
-service instead (e.g. swap the static site for a Python service running
-`python -m http.server`-style serving behind basic auth) — happy to wire
-that up if you want it.
+- Add/remove a competitor or update fundamentals: edit `data/companies.json`.
+- Change what gets monitored (queries, feeds, top-10 flag): edit
+  `data/feeds.json` — `short_name` must match `companies.json`.
+- Tune categories/urgency/implication templates: `src/analyze_news.py`
+  (`CATEGORY_RULES`, `IMPLICATIONS`).
 
 ## Data caveats
 
+- Signals are heuristic classifications of public news; headlines and dates
+  come from the source feeds and may lag or double-count syndicated stories.
 - Fundamentals in `companies.json` are hand-curated from public filings and
-  press as of the date stamped in the file; verify before external use.
-- Gresham House itself has been privately held (Searchlight Capital) since
-  Dec 2023, so "market" comparisons for GH use last-reported AUM and the
-  listed vehicles it manages (e.g. GRID.L, SEC.L) rather than a parent ticker.
-- `data/analysis.json` in the repo is a seed so the dashboard renders out of
-  the box; run `make refresh` to replace it with a live Fable 5 pass.
+  press (July 2026); AUM bases differ by firm — see per-company notes.
+- Gresham House has been privately held (Searchlight Capital) since Dec 2023,
+  so GH comparisons use last-reported AUM and its listed vehicles (GRID.L,
+  SEC.L) rather than a parent ticker.
+- Nothing here is investment advice; it is an internal monitoring aid.

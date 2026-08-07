@@ -1,14 +1,26 @@
 services:
-  # Static site serving the pre-built dashboard. The Claude Fable 5 analysis
-  # itself runs in GitHub Actions (where ANTHROPIC_API_KEY lives as a secret)
-  # and commits refreshed data/ + dashboard/ back to the repo; every commit
-  # auto-triggers a redeploy here. Render never needs the API key.
+  # Login-protected monitor app. Serves the live intel dashboard at /, the
+  # deep strategic-analysis dashboard at /analysis, and refreshes the news
+  # feeds itself in the background (REFRESH_MINUTES). The heavier Claude
+  # Fable 5 passes (strategic analysis + executive brief) run in GitHub
+  # Actions, which commits refreshed data/ back to the repo; every commit
+  # auto-deploys here, so Render only needs the API key if you want the
+  # background refresh to regenerate the AI brief too (ENABLE_AI=1).
   - type: web
-    name: gresham-house-competitor-dashboard
-    runtime: static
-    branch: claude/gresham-house-competitor-dashboard-la47bj
-    # Rebuild the HTML from data/ at deploy time so the served page always
-    # matches the committed dataset, even if someone edits data/ by hand.
-    buildCommand: python3 src/build_dashboard.py
-    staticPublishPath: dashboard
+    name: gresham-house-intel-monitor
+    runtime: python
+    branch: claude/gresham-competitor-monitor-4ywn8d
+    buildCommand: pip install -r requirements.txt && python src/build_dashboard.py
+    # Single worker (with threads) so only one background feed-refresh loop
+    # runs; the app is I/O-light so this is plenty.
+    startCommand: gunicorn -w 1 --threads 8 -b 0.0.0.0:$PORT src.app:app
     autoDeployTrigger: commit
+    envVars:
+      - key: DASHBOARD_PASSWORD
+        sync: false # set in the Render dashboard - this is the login password
+      - key: SECRET_KEY
+        generateValue: true
+      - key: REFRESH_MINUTES
+        value: "180"
+      - key: ENABLE_AI
+        value: "0"

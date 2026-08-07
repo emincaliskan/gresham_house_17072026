@@ -1,0 +1,59 @@
+name: Refresh intel feeds
+
+on:
+  workflow_dispatch:
+    inputs:
+      with_ai:
+        description: "Also regenerate the Claude Fable 5 executive brief"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "15 6,12,18 * * *" # three times a day UTC
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-intel-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch news feeds
+        run: python src/fetch_news.py
+
+      - name: Analyze signals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        # Scheduled runs regenerate the AI brief only if the key is configured;
+        # analyze_news falls back to rule-based signals (and keeps the previous
+        # brief) when it is not.
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.with_ai }}" != "true" ]; then
+            python src/analyze_news.py --no-ai
+          else
+            python src/analyze_news.py
+          fi
+
+      - name: Commit refreshed intel
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/news.json data/signals.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: refresh intel feeds ($(date -u '+%F %H:%M'))"
+            git push
+          fi

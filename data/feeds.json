@@ -1,0 +1,192 @@
+{
+  "notes": "Monitoring configuration for the live intel pipeline. Each entry maps a company in companies.json (by short_name) to the news queries and feeds src/fetch_news.py polls. 'query' is a Google News search (UK edition). 'core' marks the top-10 competitor set that gets urgency boosts and default visibility. 'extra_feeds' are direct RSS/Atom feeds polled alongside Google News; failures are tolerated and reported. 'links' are convenience links shown in the app (no scraping of social networks is attempted).",
+  "window_days": 120,
+  "max_items_per_company": 60,
+  "companies": [
+    {
+      "short_name": "Gresham House",
+      "core": true,
+      "query": "\"Gresham House\" OR \"Baronsmead VCT\" OR \"Gresham House Energy Storage\" OR \"Strategic Equity Capital\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://greshamhouse.com/stories-insights/",
+        "linkedin": "https://www.linkedin.com/company/gresham-house-plc/posts/",
+        "x": "https://x.com/GreshamHousePlc"
+      }
+    },
+    {
+      "short_name": "Foresight",
+      "core": true,
+      "query": "\"Foresight Group\" OR \"Foresight Solar\" OR \"JLEN Environmental\" OR \"Foresight VCT\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.foresight.group/news",
+        "linkedin": "https://www.linkedin.com/company/foresight-group/posts/",
+        "x": "https://x.com/Foresight_Group"
+      }
+    },
+    {
+      "short_name": "Octopus",
+      "core": true,
+      "query": "\"Octopus Investments\" OR \"Octopus Titan\" OR \"Octopus Energy Generation\" OR \"Octopus Apollo\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://octopusinvestments.com/resources/news/",
+        "linkedin": "https://www.linkedin.com/company/octopus-investments/posts/",
+        "x": "https://x.com/OctopusInvest"
+      }
+    },
+    {
+      "short_name": "Impax",
+      "core": true,
+      "query": "\"Impax Asset Management\" OR \"Impax Environmental Markets\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://impaxam.com/news-and-views/",
+        "linkedin": "https://www.linkedin.com/company/impax-asset-management/posts/",
+        "x": "https://x.com/ImpaxAM"
+      }
+    },
+    {
+      "short_name": "Polar Capital",
+      "core": false,
+      "query": "\"Polar Capital\" fund OR trust OR AUM OR results",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.polarcapital.co.uk/gb/professional/News-Views/",
+        "linkedin": "https://www.linkedin.com/company/polar-capital-llp/posts/"
+      }
+    },
+    {
+      "short_name": "Liontrust",
+      "core": true,
+      "query": "\"Liontrust Asset Management\" OR \"Liontrust\" fund manager",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.liontrust.co.uk/insights",
+        "linkedin": "https://www.linkedin.com/company/liontrust/posts/",
+        "x": "https://x.com/LiontrustViews"
+      }
+    },
+    {
+      "short_name": "ICG",
+      "core": true,
+      "query": "\"Intermediate Capital Group\" OR \"ICG plc\" OR \"ICG Enterprise\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.icgam.com/news-insights/",
+        "linkedin": "https://www.linkedin.com/company/icgplc/posts/"
+      }
+    },
+    {
+      "short_name": "Man Group",
+      "core": false,
+      "query": "\"Man Group\" hedge OR AUM OR fund OR housing",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.man.com/insights",
+        "linkedin": "https://www.linkedin.com/company/man-group/posts/"
+      }
+    },
+    {
+      "short_name": "Schroders",
+      "core": true,
+      "query": "\"Schroders Greencoat\" OR \"Greencoat UK Wind\" OR \"Schroders Capital\" renewables",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.schroders.com/en-gb/uk/individual/insights/",
+        "linkedin": "https://www.linkedin.com/company/schroders/posts/"
+      }
+    },
+    {
+      "short_name": "Aberdeen",
+      "core": false,
+      "query": "\"Aberdeen Group\" OR \"abrdn\" asset management",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.aberdeeninvestments.com/en-gb/institutional/insights-and-research",
+        "linkedin": "https://www.linkedin.com/company/aberdeengroupplc/posts/"
+      }
+    },
+    {
+      "short_name": "Bridgepoint",
+      "core": false,
+      "query": "\"Bridgepoint Group\" OR \"Bridgepoint\" private equity OR ECP",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.bridgepoint.eu/news-insights/",
+        "linkedin": "https://www.linkedin.com/company/bridgepoint/posts/"
+      }
+    },
+    {
+      "short_name": "3i",
+      "core": false,
+      "query": "\"3i Group\" OR \"3i Infrastructure\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.3i.com/news-and-insight/",
+        "linkedin": "https://www.linkedin.com/company/3i-group-plc/posts/"
+      }
+    },
+    {
+      "short_name": "Pantheon",
+      "core": false,
+      "query": "\"Pantheon Ventures\" OR \"Pantheon International\" OR \"Pantheon Infrastructure\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.pantheon.com/news-insights/",
+        "linkedin": "https://www.linkedin.com/company/pantheon-ventures/posts/"
+      }
+    },
+    {
+      "short_name": "Downing",
+      "core": true,
+      "query": "\"Downing LLP\" OR \"Downing Renewables\" OR \"Downing VCT\" OR \"Downing Estate Planning\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.downing.co.uk/news-and-insights",
+        "linkedin": "https://www.linkedin.com/company/downing-llp/posts/"
+      }
+    },
+    {
+      "short_name": "Triple Point",
+      "core": true,
+      "query": "\"Triple Point\" investment OR VCT OR \"social housing\" OR \"energy transition\" OR \"clean heat\"",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.triplepoint.co.uk/news-and-articles/",
+        "linkedin": "https://www.linkedin.com/company/triple-point-llp/posts/"
+      }
+    },
+    {
+      "short_name": "Gore Street",
+      "core": true,
+      "query": "\"Gore Street\" energy storage OR capital",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.gorestreetcap.com/news",
+        "linkedin": "https://www.linkedin.com/company/gore-street-capital/posts/"
+      }
+    },
+    {
+      "short_name": "Stafford",
+      "core": true,
+      "query": "\"Stafford Capital Partners\" OR \"Stafford Capital\" timberland",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.staffordcp.com/news-insights",
+        "linkedin": "https://www.linkedin.com/company/stafford-capital-partners/posts/"
+      }
+    },
+    {
+      "short_name": "Par Equity",
+      "core": false,
+      "query": "\"Par Equity\" OR \"PXN Group\" forestry OR venture",
+      "extra_feeds": [],
+      "links": {
+        "website": "https://www.parequity.com/news-views",
+        "linkedin": "https://www.linkedin.com/company/par-equity/posts/"
+      }
+    }
+  ]
+}
