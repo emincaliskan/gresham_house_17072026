@@ -12,3 +12,28 @@ services:
     buildCommand: python3 src/build_dashboard.py
     staticPublishPath: dashboard
     autoDeployTrigger: commit
+
+  # Pitch Screener: upload a startup pitch (.pptx/.pdf), get a Gresham House
+  # policy screen + market-trend ROI report. Needs a running Python server
+  # (uploads + Claude Fable 5 calls), so this is a web service, not a static
+  # site. After PR #1 merges, point `branch` at the default branch.
+  - type: web
+    name: gresham-house-pitch-screener
+    runtime: python
+    plan: free
+    branch: claude/startup-pitch-roi-calculator-tlk3xe
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir src --bind 0.0.0.0:$PORT --timeout 300 pitch_app:app
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      # Set in the Render dashboard when applying the Blueprint. Without it
+      # the app runs in heuristic mode (no Fable 5 analysis).
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Optional but recommended: setting BOTH enables HTTP basic auth so
+      # strangers can't burn the API key. Leave unset for an open instance.
+      - key: PITCH_APP_USER
+        sync: false
+      - key: PITCH_APP_PASS
+        sync: false

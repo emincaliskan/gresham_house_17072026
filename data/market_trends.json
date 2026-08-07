@@ -1,0 +1,69 @@
+{
+  "as_of": "2026-07-31",
+  "source_note": "Curated mid-2026 market-trend assumptions per Gresham House segment, from public market research (BloombergNEF, Modern Energy, UNECE forestry outlooks, BVCA/PitchBook UK growth-equity data) and the peer analysis in this repo. Used by the deterministic ROI engine; figures are planning assumptions, not forecasts.",
+  "scenario_weights": { "bear": 0.25, "base": 0.5, "bull": 0.25 },
+  "scenarios": {
+    "bear": { "label": "Bear", "growth_multiplier": 0.5, "exit_multiple_field": "exit_multiple_low", "extra_dilution": 0.25 },
+    "base": { "label": "Base", "growth_multiplier": 1.0, "exit_multiple_field": "exit_multiple_mid", "extra_dilution": 0.15 },
+    "bull": { "label": "Bull", "growth_multiplier": 1.3, "exit_multiple_field": "exit_multiple_high", "extra_dilution": 0.05 }
+  },
+  "default_hold_years": 5,
+  "segments": {
+    "forestry": {
+      "label": "Forestry & natural capital",
+      "market_cagr": 0.07,
+      "exit_multiple_low": 1.5, "exit_multiple_mid": 2.5, "exit_multiple_high": 4.0,
+      "multiple_basis": "EV/revenue for natural-capital services; timberland itself trades on NAV",
+      "momentum": "positive",
+      "trend_notes": "Voluntary carbon market recovering on integrity standards (ICVCM); UK woodland-carbon prices firming; institutional timberland allocations growing (Stafford USD 1.1bn raise, GH Forest Fund VI record close)."
+    },
+    "new_energy": {
+      "label": "New energy / BESS",
+      "market_cagr": 0.22,
+      "exit_multiple_low": 2.0, "exit_multiple_mid": 4.0, "exit_multiple_high": 7.0,
+      "multiple_basis": "EV/revenue for storage software/optimisation; operating BESS on EV/MW",
+      "momentum": "strong_positive",
+      "trend_notes": "UK BESS buildout accelerating post-Harmony bidding war; grid-flexibility and trading-optimisation revenues expanding; NESO constraint costs driving storage demand; consolidation among subscale owners (GSF strategic review)."
+    },
+    "sus_infra": {
+      "label": "Sustainable infrastructure",
+      "market_cagr": 0.15,
+      "exit_multiple_low": 1.8, "exit_multiple_mid": 3.0, "exit_multiple_high": 5.0,
+      "multiple_basis": "EV/revenue for infra-enabled operating companies",
+      "momentum": "positive",
+      "trend_notes": "Energy-transition infra fundraising strong (ICG record real-assets raise, Bridgepoint/ECP); European decarbonisation capex supported by CBAM and national grid plans; semi-liquid retail products opening new demand."
+    },
+    "real_assets": {
+      "label": "Real assets & housing",
+      "market_cagr": 0.06,
+      "exit_multiple_low": 1.2, "exit_multiple_mid": 2.0, "exit_multiple_high": 3.0,
+      "multiple_basis": "EV/revenue for housing platforms; portfolios on NAV/yield",
+      "momentum": "neutral",
+      "trend_notes": "UK affordable-housing undersupply persists; rate stabilisation improving transaction volumes; large managers entering the niche (Man Group affordable-housing fund) compresses returns but validates exits."
+    },
+    "pe_vct": {
+      "label": "Private equity & VCTs (UK growth SME)",
+      "market_cagr": 0.12,
+      "exit_multiple_low": 1.5, "exit_multiple_mid": 3.0, "exit_multiple_high": 5.5,
+      "multiple_basis": "EV/revenue for B2B software/services growth companies",
+      "momentum": "neutral",
+      "trend_notes": "UK growth-equity valuations reset from 2021 peaks; VCT fundraising healthy at top managers (Foresight fully subscribed 2025/26); exit windows reopening via trade sales; AIM IPO route still weak."
+    },
+    "public_equity": {
+      "label": "Public equity (UK small-cap)",
+      "market_cagr": 0.08,
+      "exit_multiple_low": 1.0, "exit_multiple_mid": 1.8, "exit_multiple_high": 2.8,
+      "multiple_basis": "EV/revenue, small-cap discount applied",
+      "momentum": "neutral",
+      "trend_notes": "UK small-cap discount narrowing on takeover activity; persistent outflows from open-ended UK equity funds (Liontrust, Impax) keep multiples subdued."
+    },
+    "generic": {
+      "label": "Outside Gresham House focus segments",
+      "market_cagr": 0.08,
+      "exit_multiple_low": 1.0, "exit_multiple_mid": 2.5, "exit_multiple_high": 4.5,
+      "multiple_basis": "Broad venture/growth EV-revenue range",
+      "momentum": "neutral",
+      "trend_notes": "Fallback assumptions for pitches outside the mandate; a mandate mismatch is itself the primary screening finding."
+    }
+  }
+}

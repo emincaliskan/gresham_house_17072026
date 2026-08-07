@@ -1,0 +1,113 @@
+{
+  "as_of": "2026-08-05",
+  "source_note": "Curated from Gresham House public strategy statements (GH30 plan, sustainable-investment reports, fund literature) and the segment footprint in data/companies.json. Not an official Gresham House document - an encoded screening policy for internal triage of inbound pitches.",
+  "firm": {
+    "name": "Gresham House",
+    "ownership": "Searchlight Capital Partners (private since Dec 2023)",
+    "strategy": "Specialist alternative asset manager focused on sustainable, real-asset-backed and specialist-equity strategies. GH30 plan targets GBP 20bn AUM / GBP 90m EBITDA by 2030, via organic growth plus bolt-on platform acquisitions (e.g. SUSI Partners 2026, Molpus Woodlands 2026)."
+  },
+  "mandate": {
+    "focus_segments": [
+      {
+        "key": "forestry",
+        "label": "Forestry & natural capital",
+        "appetite": "core",
+        "notes": "Top-3 global timberland platform post-Molpus. Timberland, afforestation, carbon credits, biodiversity/nature-based solutions."
+      },
+      {
+        "key": "new_energy",
+        "label": "New energy / battery storage",
+        "appetite": "core",
+        "notes": "Largest UK BESS platform (GRID). Battery storage, grid flexibility, renewables-adjacent infrastructure and enabling technology."
+      },
+      {
+        "key": "sus_infra",
+        "label": "Sustainable infrastructure",
+        "appetite": "core",
+        "notes": "Vertical farming, digital infrastructure, waste/resource efficiency, decarbonisation infrastructure; SUSI Partners adds energy-transition infra across Europe."
+      },
+      {
+        "key": "real_assets",
+        "label": "Real assets & housing",
+        "appetite": "selective",
+        "notes": "Shared-ownership and affordable housing platforms; asset-backed operating companies."
+      },
+      {
+        "key": "pe_vct",
+        "label": "Private equity & VCTs",
+        "appetite": "selective",
+        "notes": "UK growth capital via Mobeus/Baronsmead VCTs and strategic PE. Profitable or near-profitable UK SMEs, B2B software/services, specialist consumer."
+      },
+      {
+        "key": "public_equity",
+        "label": "Public equity",
+        "appetite": "adjacent",
+        "notes": "UK small-cap strategic public equity. Rarely relevant for startup pitches; flag only for pre-IPO candidates."
+      }
+    ],
+    "geographies": {
+      "core": ["United Kingdom", "Ireland"],
+      "acceptable": ["European Union", "Switzerland", "Norway", "United States", "Canada", "Australia", "New Zealand"],
+      "excluded": ["sanctioned jurisdictions", "high-risk jurisdictions without enforceable asset security"]
+    },
+    "instrument_preferences": [
+      "equity or equity-like instruments with governance rights",
+      "asset-backed structures preferred over pure blue-sky venture risk",
+      "co-investment alongside managed funds acceptable"
+    ],
+    "ticket_size_gbp_m": {
+      "vct_growth_equity": { "min": 2, "max": 25 },
+      "infrastructure_real_assets": { "min": 10, "max": 150 },
+      "platform_acquisition": { "min": 25, "max": 500 }
+    },
+    "stage_preferences": {
+      "preferred": ["revenue-generating growth stage", "profitable SME", "operational infrastructure assets"],
+      "tolerated": ["late seed / Series A with strong asset backing or contracted revenue"],
+      "avoid": ["pre-revenue concept stage without asset backing", "pure research/IP plays with distant commercialisation"]
+    },
+    "return_targets": {
+      "vct_growth_equity": { "target_gross_moic": 3.0, "target_gross_irr": 0.25, "typical_hold_years": 5 },
+      "infrastructure_real_assets": { "target_gross_moic": 1.8, "target_gross_irr": 0.12, "typical_hold_years": 8 },
+      "note": "Screen startup pitches primarily against the VCT/growth-equity hurdle unless the proposition is an operating infrastructure asset."
+    }
+  },
+  "sustainability_policy": {
+    "orientation": "Sustainability-led investing across all divisions; strategies aligned to measurable environmental or social outcomes (climate mitigation, natural capital, resource efficiency, affordable housing).",
+    "requirements": [
+      "Credible contribution to at least one sustainability theme, or neutral impact with strong ESG practices for VCT/growth deals",
+      "Willingness to adopt ESG reporting and KPIs post-investment",
+      "No material unresolved environmental or social controversies"
+    ]
+  },
+  "exclusions": {
+    "hard": [
+      { "key": "fossil_fuel_extraction", "label": "Fossil fuel exploration, extraction or thermal coal", "keywords": ["oil exploration", "oil drilling", "gas exploration", "fracking", "thermal coal", "coal mining", "oil sands"] },
+      { "key": "weapons", "label": "Controversial weapons and armaments", "keywords": ["weapons", "munitions", "firearms", "defence systems", "cluster munition", "landmine"] },
+      { "key": "tobacco", "label": "Tobacco and nicotine products", "keywords": ["tobacco", "cigarette", "vaping", "e-cigarette", "nicotine"] },
+      { "key": "gambling", "label": "Gambling and betting operations", "keywords": ["gambling", "casino", "betting", "sportsbook", "igaming"] },
+      { "key": "adult_content", "label": "Adult entertainment", "keywords": ["adult entertainment", "pornography"] },
+      { "key": "predatory_lending", "label": "Payday and predatory consumer lending", "keywords": ["payday loan", "payday lending", "high-cost credit"] },
+      { "key": "crypto_speculation", "label": "Speculative crypto-asset trading or token issuance", "keywords": ["token sale", "ICO", "cryptocurrency exchange", "crypto trading platform", "memecoin", "NFT marketplace"] }
+    ],
+    "cautionary": [
+      { "key": "unregulated_fintech", "label": "Unregulated financial products", "keywords": ["unregulated", "offshore fund", "guaranteed returns"] },
+      { "key": "single_customer", "label": "Extreme customer concentration", "keywords": ["single customer", "one customer", "sole client"] },
+      { "key": "binary_regulatory", "label": "Binary regulatory-approval risk (e.g. pre-approval biotech)", "keywords": ["phase 1", "phase 2", "clinical trial", "FDA approval pending", "MHRA approval pending"] }
+    ]
+  },
+  "red_flags": [
+    "Projected returns presented without underlying unit economics",
+    "Valuation more than 20x current annual revenue without contracted growth",
+    "No identifiable route to exit within 7 years",
+    "Founder-controlled structures with no minority protections",
+    "Claims of guaranteed or risk-free returns"
+  ],
+  "strategic_priorities_2026": [
+    "Scale battery storage and grid-flexibility platform beyond the UK",
+    "Integrate Molpus and grow natural-capital products (carbon, biodiversity)",
+    "Democratised/semi-liquid access products for private markets",
+    "Energy-transition infrastructure in DACH and Nordics via SUSI",
+    "Affordable housing platform growth",
+    "Selective UK growth-equity deployment via VCTs in B2B software, healthcare services and decarbonisation enablers"
+  ]
+}

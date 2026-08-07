@@ -1,9 +1,9 @@
-# Gresham House — Competitor Analysis Dashboard
+# Gresham House — Competitor Analysis Dashboard & Pitch Screener
 
-An on-demand competitor-intelligence dashboard for **Gresham House**, the UK
-specialist alternative asset manager (forestry & natural capital, new energy /
-battery storage, private equity & VCTs, public equity, real assets and
-sustainable infrastructure).
+An on-demand competitor-intelligence dashboard **and startup pitch screener**
+for **Gresham House**, the UK specialist alternative asset manager (forestry &
+natural capital, new energy / battery storage, private equity & VCTs, public
+equity, real assets and sustainable infrastructure).
 
 Every refresh runs a deep analyst pass over the peer universe using
 **Claude Fable 5** (`claude-fable-5`, Anthropic's most capable model) and
@@ -14,15 +14,58 @@ scored.
 ## What's inside
 
 ```
-data/companies.json      Curated peer dataset (tickers, AUM, segments, financials)
-data/market_data.json    Latest fetched market quotes (optional, refreshed per run)
-data/analysis.json       Latest Claude Fable 5 analyst output
-src/fetch_market_data.py Pulls live quotes for the public tickers (Yahoo Finance)
-src/run_analysis.py      The Fable 5 analysis engine
-src/build_dashboard.py   Renders dashboard/index.html from data + analysis
-dashboard/index.html     The dashboard (self-contained, open in any browser)
-.github/workflows/       Manual + weekly refresh via GitHub Actions
+data/companies.json             Curated peer dataset (tickers, AUM, segments, financials)
+data/market_data.json           Latest fetched market quotes (optional, refreshed per run)
+data/analysis.json              Latest Claude Fable 5 analyst output
+data/gresham_house_policy.json  Encoded GH screening policy (mandate, exclusions, hurdles)
+data/market_trends.json         Per-segment market-trend + exit-multiple assumptions
+src/fetch_market_data.py        Pulls live quotes for the public tickers (Yahoo Finance)
+src/run_analysis.py             The Fable 5 competitor-analysis engine
+src/build_dashboard.py          Renders dashboard/index.html from data + analysis
+src/extract_pitch.py            Pitch text extraction (.pptx / .pdf)
+src/analyze_pitch.py            Fable 5 pitch screen + heuristic fallback + CLI
+src/roi_engine.py               Deterministic bear/base/bull MOIC & IRR scenarios
+src/pitch_app.py                Flask web app: upload a pitch, get the screen report
+templates/pitch_*.html          Pitch Screener UI
+tests/test_pitch_screener.py    Smoke tests (run without an API key)
+dashboard/index.html            The dashboard (self-contained, open in any browser)
+.github/workflows/              Manual + weekly refresh via GitHub Actions
 ```
+
+## Pitch Screener
+
+Upload a startup pitch document (`.pptx` or `.pdf`) and get an investment
+screen for Gresham House:
+
+1. **Extraction** — deck text is pulled out per slide/page
+   (`python-pptx` / `pypdf`).
+2. **Analysis** — **Claude Fable 5** (same API conventions as the dashboard
+   engine: structured output, streaming, server-side fallback to
+   `claude-opus-4-8`) extracts company facts and financials, checks the pitch
+   against `data/gresham_house_policy.json` (mandate segments, geography,
+   stage, ticket size, sustainability requirements, hard exclusions, red
+   flags) and assesses portfolio/competitive fit against
+   `data/companies.json`.
+3. **ROI** — a deterministic engine (`src/roi_engine.py`) prices the round
+   under bear/base/bull scenarios using the per-segment market-trend
+   assumptions in `data/market_trends.json` (CAGR, exit multiples, dilution),
+   producing MOIC and IRR plus a probability-weighted expected outcome tested
+   against the GH growth-equity hurdle (3.0x / 25% IRR).
+4. **Verdict** — pursue / monitor / decline. Hard policy exclusions force a
+   decline; a "pursue" that misses the ROI hurdle is downgraded to monitor.
+   Every default applied to a missing input is listed on the report.
+
+```bash
+make pitch-app                      # web UI on http://localhost:5000
+make screen DECK=path/to/deck.pptx  # headless JSON report
+make test                           # smoke tests (no API key needed)
+```
+
+Without `ANTHROPIC_API_KEY` the app runs in a clearly-labelled **heuristic
+mode** (keyword exclusion screen + regex financials) so the ROI engine and UI
+still work; set the key for the full Fable 5 analysis. Uploaded decks and
+generated reports are stored under `data/pitch_uploads/` and
+`data/pitch_reports/` (both gitignored).
 
 ## Quick start
 
@@ -84,14 +127,31 @@ over whatever is in that file, so the dashboard evolves with your inputs.
 
 ## Publishing on Render
 
-The repo ships a `render.yaml` Blueprint. One-time setup:
+The repo ships a `render.yaml` Blueprint defining **two services**:
+
+- `gresham-house-competitor-dashboard` — Static Site serving `dashboard/`.
+- `gresham-house-pitch-screener` — Python Web Service (gunicorn) running the
+  Pitch Screener app.
+
+One-time setup:
 
 1. Go to [dashboard.render.com](https://dashboard.render.com) → **New** →
    **Blueprint**, connect your GitHub account and pick this repository.
-2. Render reads `render.yaml` and creates a **Static Site** that builds with
-   `python3 src/build_dashboard.py` and publishes the `dashboard/` folder.
-3. Click **Apply**. You get a public `*.onrender.com` URL (custom domains
-   supported in the site's Settings).
+2. Render reads `render.yaml` and creates both services. For the Pitch
+   Screener it prompts for three environment variables:
+   - `ANTHROPIC_API_KEY` — required for the full Claude Fable 5 analysis
+     (without it the app runs in heuristic mode);
+   - `PITCH_APP_USER` / `PITCH_APP_PASS` — set both to put the app behind
+     HTTP basic auth (recommended: every upload spends API credit, so don't
+     leave it open to anyone with the URL).
+3. Click **Apply**. Each service gets a public `*.onrender.com` URL — the
+   screener's will be `https://gresham-house-pitch-screener.onrender.com`
+   (exact name shown in the service page; custom domains supported).
+
+Notes for the screener service: uploads and generated reports live on the
+instance's ephemeral disk, so they reset on redeploy (fine for screening;
+download the JSON if you need to keep it), and the free plan spins down when
+idle — the first request after a quiet spell takes ~30s to wake.
 
 After that, every push to the branch — including the automated commits from
 the *Refresh dashboard* GitHub Actions workflow — redeploys the site
