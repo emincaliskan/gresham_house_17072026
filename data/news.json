@@ -1,0 +1,550 @@
+{
+  "fetched_at": "2026-08-07T12:55:27+00:00",
+  "window_days": 120,
+  "item_count": 54,
+  "new_items_this_run": 54,
+  "seeded": "Initial dataset gathered via web search on 2026-08-07; live RSS polling replaces this on the first refresh from an environment with news-site egress.",
+  "feed_status": {},
+  "items": [
+    {
+      "company": "Foresight",
+      "title": "Foresight Group Holdings - Transaction in Own Shares (31 July - 6 August 2026)",
+      "link": "https://www.investegate.co.uk/announcement/gnw/foresight-group-holdings-limited-npv--fsg/transaction-in-own-shares/9709591",
+      "source": "Investegate",
+      "published": "2026-08-07T12:00:00+00:00",
+      "summary": "Foresight Group Holdings purchased 150,645 ordinary shares between 31 July and 6 August 2026 under its buyback programme, at prices from 463.50p to 497.50p with a weighted average of 480.52p.",
+      "id": "f76567feecf840a9",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Pantheon",
+      "title": "Pantheon International H2 Earnings Call Highlights",
+      "link": "https://www.defenseworld.net/2026/08/06/pantheon-international-h2-earnings-call-highlights.html",
+      "source": "Defense World",
+      "published": "2026-08-06T12:00:00+00:00",
+      "summary": "Pantheon International, the listed private equity trust managed by Pantheon Ventures, held its FY2026 earnings call, highlighting buyback activity and a narrowing of its discount to NAV over the fiscal year.",
+      "id": "67254aa7bd16723a",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Octopus",
+      "title": "Octopus Titan VCT (LON:OTV2) Reaches New 1-Year Low",
+      "link": "https://www.themarketsdaily.com/2026/08/05/octopus-titan-vct-lonotv2-reaches-new-1-year-low-should-you-sell.html",
+      "source": "The Markets Daily",
+      "published": "2026-08-05T12:00:00+00:00",
+      "summary": "Octopus Titan VCT shares hit a new one-year low, following a period in which the trust delivered a five-year NAV total return (including dividends) of -38.9% and undertook a strategic review with fee reductions.",
+      "id": "1bfac8fd1b8601ee",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Bridgepoint",
+      "title": "Bridgepoint Explores \u20ac1 Billion Private Credit Secondaries Deal",
+      "link": "https://www.bloomberg.com/news/articles/2026-08-04/bridgepoint-explores-1-billion-private-credit-secondaries-deal",
+      "source": "Bloomberg",
+      "published": "2026-08-04T12:00:00+00:00",
+      "summary": "Bridgepoint Group is exploring a deal to sell more than \u20ac1 billion ($1.15 billion) of private credit stakes in a secondaries transaction.",
+      "id": "c86b2588f010c861",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "REG - Foresight Group Hldg - Changes in Board Composition",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-08-03:newsml_RSC0783Pa:0-reg-foresight-group-hldg-changes-in-board-composition/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-08-03T12:00:00+00:00",
+      "summary": "Geoff Gavey stepped down from the Foresight Group Holdings Board at the conclusion of its AGM on 31 July 2026, and John Le Poidevin was appointed Chair of the Audit & Risk Committee.",
+      "id": "25e152a37fb49197",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Octopus",
+      "title": "Octopus Titan VCT - Total Voting Rights and Capital",
+      "link": "https://www.globenewswire.com/news-release/2026/08/03/3337218/0/en/Total-Voting-Rights-and-Capital.html",
+      "source": "GlobeNewswire",
+      "published": "2026-08-03T12:00:00+00:00",
+      "summary": "As at 31 July 2026, Octopus Titan VCT plc's issued share capital consisted of 1,648,217,720 Ordinary shares of 0.1p each with no shares held in treasury.",
+      "id": "832c43b88926a6d1",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gresham House",
+      "title": "Gresham House Renewable Energy VCT 2 - Circular Publication and Notice of General Meeting",
+      "link": "https://www.investegate.co.uk/announcement/rns/gresham-house-renewable-energy-vct-2--gv2o/circular-publication-and-notice-of-general-meeting/9704899",
+      "source": "Investegate",
+      "published": "2026-08-01T12:00:00+00:00",
+      "summary": "Gresham House Renewable Energy VCT 2 plc published a circular proposing a members' voluntary liquidation, subject to shareholder approval at a general meeting on 2 September 2026.",
+      "id": "e3ca0661fdd0654e",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Aberdeen",
+      "title": "Aberdeen Group Sets 2026 Interim Dividend and Multi-Currency Options",
+      "link": "https://www.tipranks.com/news/company-announcements/aberdeen-group-sets-2026-interim-dividend-and-multi-currency-options",
+      "source": "TipRanks",
+      "published": "2026-08-01T12:00:00+00:00",
+      "summary": "Aberdeen Group plc announced a 2026 interim dividend of 7.3p per ordinary share, with an ex-dividend date of 13 August, record date of 14 August and payment on 22 September.",
+      "id": "10b72e042d78f347",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Pantheon",
+      "title": "Pantheon International FY 2026 slides: discount narrows 19pp on buybacks",
+      "link": "https://www.investing.com/news/company-news/pantheon-international-fy-2026-slides-discount-narrows-19pp-on-buybacks-93CH-4834290",
+      "source": "Investing.com",
+      "published": "2026-08-01T12:00:00+00:00",
+      "summary": "Pantheon International's FY2026 results presentation showed the trust deployed \u00a3118m in share buybacks during the fiscal year, helping narrow its discount to NAV from around 40% to about 21% by year-end; the trust earlier committed to return at least \u00a3180m of proceeds from a \u00a3224m secondary sale of 42 fund exposures.",
+      "id": "dc0bdef4469ab03f",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gresham House",
+      "title": "REG - Gresham House REVCT - Annual Financial Report",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-31:newsml_RSe6461Oa:0-reg-gresham-house-revct-annual-financial-report/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-31T12:00:00+00:00",
+      "summary": "Gresham House Renewable Energy VCT 1 PLC published its Annual Report and Financial Statements for the 18-month period ended 31 March 2026.",
+      "id": "e5ccb7f4980287c6",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "Foresight Group shareholders approve all AGM resolutions",
+      "link": "https://www.investing.com/news/company-news/foresight-group-shareholders-approve-all-agm-resolutions-93CH-4833907",
+      "source": "Investing.com",
+      "published": "2026-07-31T12:00:00+00:00",
+      "summary": "All resolutions were approved at Foresight Group Holdings' AGM on 31 July 2026, including a final dividend of 19p per ordinary share for FY ended 31 March 2026, payable 2 October 2026. A significant minority of independent shareholders voted against the re-appointment of Michael Liston as Director.",
+      "id": "88afff13b340abf7",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Schroders",
+      "title": "Results analysis: Greencoat UK Wind - Jul 2026",
+      "link": "https://www.trustintelligence.co.uk/investor/articles/news-investor-results-analysis-greencoat-uk-wind-retail-jul-2026",
+      "source": "Kepler Trust Intelligence",
+      "published": "2026-07-31T12:00:00+00:00",
+      "summary": "Kepler's analysis of Greencoat UK Wind's July 2026 half-year results highlights the trust's strong cash generation, dividend cover of 1.9x and total shareholder return of +9.2% for H1 2026 (+4.4% on a NAV basis).",
+      "id": "5049ed1fd4bb8a1c",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Schroders",
+      "title": "Schroders hits record \u00a3867.8bn AUM despite \u00a38.3bn net outflows",
+      "link": "https://www.professionalpensions.com/news/4533633/schroders-hits-record-8678bn-aum-despite-83bn-net-outflows",
+      "source": "Professional Pensions",
+      "published": "2026-07-31T12:00:00+00:00",
+      "summary": "Schroders' half-year results to 30 June 2026 showed record AUM of \u00a3867.8bn, up from \u00a3823.7bn at end-2025, driven by markets, FX and investment performance, despite \u00a38.3bn of net outflows including a \u00a36.6bn low-margin institutional redemption.",
+      "id": "155f69944fa85ee4",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Schroders",
+      "title": "Schroders profit jumps 46% as markets and cost savings lift first-half earnings",
+      "link": "https://funds-europe.com/schroders-profit-jumps-46-as-markets-and-cost-savings-lift-first-half-earnings/",
+      "source": "Funds Europe",
+      "published": "2026-07-31T12:00:00+00:00",
+      "summary": "Schroders reported H1 2026 adjusted operating profit up 46% year on year to \u00a3459.8m, adjusted net operating income up 17% to \u00a31.42bn, and statutory profit before tax up 102% to \u00a3396.8m, helped by markets and cost savings.",
+      "id": "0ea67b4bd236228e",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Triple Point",
+      "title": "Triple Point Venture VCT Wins Full Shareholder Backing at 2026 AGM",
+      "link": "https://www.tipranks.com/news/company-announcements/triple-point-venture-vct-wins-full-shareholder-backing-at-2026-agm",
+      "source": "TipRanks",
+      "published": "2026-07-31T12:00:00+00:00",
+      "summary": "All resolutions at Triple Point Venture VCT's AGM on 31 July 2026 were approved by poll vote, including reappointment of Deloitte LLP as auditor and authority to issue new venture shares and shares under the dividend reinvestment scheme.",
+      "id": "396e9477b6db930f",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Schroders",
+      "title": "REG - Greencoat UK Wind - Half year results, NAV and Dividend Announcement",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-30:newsml_RSd4578Oa:0-reg-greencoat-uk-wind-half-year-results-nav-and-dividend-announcement/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-30T12:00:00+00:00",
+      "summary": "Schroders Greencoat-managed Greencoat UK Wind reported H1 2026 net cash generation of \u00a3222m (up 36% year on year) with dividend cover of 1.9x, generation 4.9% above budget at 3,003 GWh, and NAV of \u00a32.9bn (134.1p per share); the board approved a 2.68p quarterly dividend.",
+      "id": "5ddae7f26acd9da9",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Schroders",
+      "title": "Greencoat UK Wind Delivers Strong First-Half Cash Generation and Raises Dividend Target",
+      "link": "https://uk.finance.yahoo.com/news/greencoat-uk-wind-delivers-strong-071641519.html",
+      "source": "Yahoo Finance UK",
+      "published": "2026-07-30T12:00:00+00:00",
+      "summary": "Greencoat UK Wind delivered strong first-half cash generation as realised power prices rose and generation beat budget, and raised its dividend target; the fund also refinanced \u00a3200m of 2026 debt maturities with new facilities extending to 2032-2034.",
+      "id": "ff865c70d1e6b646",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Downing",
+      "title": "Form 8.3 - Brave Bison Group Plc",
+      "link": "https://www.globenewswire.com/news-release/2026/07/29/3335111/0/en/form-8-3-brave-bison-group-plc.html",
+      "source": "GlobeNewswire",
+      "published": "2026-07-29T12:00:00+00:00",
+      "summary": "Downing LLP filed a Form 8.3 disclosure on 29 July 2026 revealing its interests in Brave Bison Group Plc securities in connection with a takeover situation.",
+      "id": "45a667e5d04abab5",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Man Group",
+      "title": "Half year results for the six months ended 30 June 2026",
+      "link": "https://www.man.com/news-centre/trading-statement-30-june-2026",
+      "source": "Man Group",
+      "published": "2026-07-28T12:00:00+00:00",
+      "summary": "Man Group reported record assets under management of $253.6bn at 30 June 2026, up 11% from $227.6bn at year-end 2025, driven by $19.8bn of positive investment performance and $7.1bn of net inflows.",
+      "id": "956bca00dd0047db",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Man Group",
+      "title": "Man Group H1 2026 slides: record AUM, 105% EPS growth on diversification",
+      "link": "https://www.investing.com/news/company-news/man-group-h1-2026-slides-record-aum-105-eps-growth-on-diversification-93CH-4815710",
+      "source": "Investing.com",
+      "published": "2026-07-28T12:00:00+00:00",
+      "summary": "Man Group's half-year 2026 results presentation on 28 July showed record assets under management and 105% EPS growth, which the firm attributed to its multi-year diversification strategy.",
+      "id": "df4b23386e63bd48",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "Foresight Group Holdings - Transaction in Own Shares",
+      "link": "https://www.globenewswire.com/news-release/2026/07/24/3332702/0/en/Transaction-in-Own-Shares.html",
+      "source": "GlobeNewswire",
+      "published": "2026-07-24T12:00:00+00:00",
+      "summary": "Foresight Group Holdings announced further share buybacks under its programme; between 10 and 16 July 2026 it purchased 214,238 ordinary shares at prices from 445.50p to 475.00p, executed through Berenberg.",
+      "id": "e1ab82cd87420fea",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gresham House",
+      "title": "REG - Gresham House REVCT - Dividend Declaration",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-23:newsml_RSW6242Na:0-reg-gresham-house-revct-dividend-declaration/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-23T12:00:00+00:00",
+      "summary": "Gresham House Renewable Energy VCT 1 declared a dividend of 17.0p per Ordinary Share, payable 21 August 2026, following the sale of its remaining solar assets announced on 23 June 2026, ahead of a planned members' voluntary liquidation in September 2026.",
+      "id": "260c0e48da788f42",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Liontrust",
+      "title": "REG - Liontrust Asset Mgmt - Trading Statement",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-22:newsml_RSV2813Na:0-reg-liontrust-asset-mgmt-trading-statement/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-22T12:00:00+00:00",
+      "summary": "Liontrust's trading statement showed assets under management and advice rising to \u00a324.3bn at end-June 2026 from \u00a319.6bn three months earlier, boosted by \u00a33bn from the River Global acquisition, with net outflows improving to \u00a3357m from \u00a31.1bn a year earlier.",
+      "id": "7ec6283cd6383b7c",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Liontrust",
+      "title": "Liontrust assets jump above \u00a324 billion after River Global acquisition",
+      "link": "https://www.proactiveinvestors.com/companies/news/1095836/liontrust-assets-jump-above-24-billion-after-river-global-acquisition-1095836.html",
+      "source": "Proactive Investors",
+      "published": "2026-07-22T12:00:00+00:00",
+      "summary": "Liontrust's AuMA jumped above \u00a324bn following the River Global acquisition, which is expected to enhance investment capabilities and broaden distribution, with eight River Global funds ranking in the top two quartiles over three years.",
+      "id": "4e175c1c83d4912c",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "ICG",
+      "title": "ICG advances Amundi-linked buyback, sets new voting rights total",
+      "link": "https://www.tipranks.com/news/company-announcements/icg-advances-amundi-linked-buyback-sets-new-voting-rights-total",
+      "source": "TipRanks",
+      "published": "2026-07-20T12:00:00+00:00",
+      "summary": "ICG repurchased 508,170 ordinary shares on the London Stock Exchange between 13 and 17 July 2026 under its ongoing buyback programme linked to the Amundi strategic partnership, and updated its total voting rights figure.",
+      "id": "c4cec1ac14b141f2",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "ICG",
+      "title": "ICG Executes Share Buyback to Support Amundi Partnership Without Dilution",
+      "link": "https://www.tipranks.com/news/company-announcements/icg-executes-share-buyback-to-support-amundi-partnership-without-dilution",
+      "source": "TipRanks",
+      "published": "2026-07-20T12:00:00+00:00",
+      "summary": "ICG executed share repurchases to support the issuance of non-dilutive Ordinary Non-Voting shares to Amundi, which is building a 9.9% economic stake in ICG under the strategic partnership announced in November 2025.",
+      "id": "253d1b6f0dc9a547",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "Foresight Ventures VCT Plc - Final Results",
+      "link": "https://www.globenewswire.com/news-release/2026/07/17/3329203/0/en/Final-Results.html",
+      "source": "GlobeNewswire",
+      "published": "2026-07-17T12:00:00+00:00",
+      "summary": "Foresight Ventures VCT Plc announced final results for the year ended 31 March 2026, approved by the Board of Directors on 17 July 2026.",
+      "id": "f678596951a48b34",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Bridgepoint",
+      "title": "REG - Bridgepoint Group - Half-year Report",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-17:newsml_RSQ7203Ma:0-reg-bridgepoint-group-half-year-report/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-17T12:00:00+00:00",
+      "summary": "Bridgepoint Group reported record results for the six months to 30 June 2026, with fee-paying AUM up by a third in US dollar terms, underlying management fees and other income up 22.8%, performance-related earnings up 109.5%, and underlying EBITDA up 77.6% to \u00a3227.3m versus H1 2025.",
+      "id": "ee2dac3359bf3d58",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "ICG",
+      "title": "Q1 trading statement for the three months ended 30 June 2026",
+      "link": "https://www.globenewswire.com/news-release/2026/07/15/3327460/0/en/Q1-trading-statement-for-the-three-months-ended-30-June-2026.html",
+      "source": "GlobeNewswire",
+      "published": "2026-07-15T12:00:00+00:00",
+      "summary": "ICG reported AUM of $126bn and fee-earning AUM of $88bn, up 3% in the quarter, with $2.4bn of net additions to fee-earning AUM for the three months ended 30 June 2026.",
+      "id": "f892704614ffd0a5",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gore Street",
+      "title": "REG - Gore Street Energy - Final Results",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-15:newsml_RSO3516Ma:0-reg-gore-street-energy-final-results/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-15T12:00:00+00:00",
+      "summary": "Gore Street Energy Storage Fund published audited full-year results for the year ended 31 March 2026, reporting NAV of 74.9p per share (\u00a3378.3m), down from 102.8p a year earlier, driven primarily by lower merchant revenue forecasts from independent third parties.",
+      "id": "304adf04cb71b14e",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gore Street",
+      "title": "Audited Full Year Results to 31 March 2026 and Dividend Declaration",
+      "link": "https://www.gsenergystoragefund.com/content/news/archive/2026/150726.asp",
+      "source": "Gore Street Energy Storage Fund",
+      "published": "2026-07-15T12:00:00+00:00",
+      "summary": "Alongside its FY2026 results, Gore Street declared a dividend of 1.75p per share and said the new independent board's updated strategy focuses on releasing capital from the portfolio, with asset sales processes continuing and further updates expected later in summer 2026.",
+      "id": "573ba661cb23ab7a",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Impax",
+      "title": "REG - Impax Asset Mgmnt - Q3 AUM update",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-10:newsml_RSJ7845La:0-reg-impax-asset-mgmnt-q3-aum-update/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-10T12:00:00+00:00",
+      "summary": "Impax Asset Management reported AUM of \u00a323.3bn at 30 June 2026, up 4.4% over its fiscal third quarter, with net outflows of \u00a3994m (excluding the impact of the Impax Environmental Markets exit tender) and improving flow trends.",
+      "id": "f0805567189567ae",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Impax",
+      "title": "Impax Asset Management's AUM Climbs 4.4% as Sustainable Strategies Outperform",
+      "link": "https://www.tipranks.com/news/company-announcements/impax-asset-managements-aum-climbs-4-4-as-sustainable-strategies-outperform",
+      "source": "TipRanks",
+      "published": "2026-07-10T12:00:00+00:00",
+      "summary": "Coverage of Impax's Q3 update noting AUM climbed 4.4% during the quarter to \u00a323.3bn as sustainable strategies outperformed, with improving flows through its largest distribution partner despite continued net outflows.",
+      "id": "815c571fcfa12fce",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Impax",
+      "title": "Equity Development - AUM +4% in Q3 on strong returns, improving flows",
+      "link": "https://www.voxmarkets.com/articles/equity-development-aum-4-in-q3-on-strong-returns-improving-flows-a3353c7",
+      "source": "Vox Markets (Equity Development)",
+      "published": "2026-07-10T12:00:00+00:00",
+      "summary": "Equity Development research note on Impax's Q3 AUM update highlighting AUM up around 4% in the quarter on strong investment returns and an improving net flow outlook.",
+      "id": "fb367be326e61675",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Polar Capital",
+      "title": "REG - Polar Capital Hldgs - AuM Update",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-09:newsml_RSI6021La:0-reg-polar-capital-hldgs-aum-update/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-09T12:00:00+00:00",
+      "summary": "Polar Capital reported AUM of \u00a345.0bn at 30 June 2026, up 47% from \u00a330.6bn at end-March 2026, driven by net inflows of \u00a32.5bn and \u00a311.9bn of fund performance and market movements, led by its Technology, AI and Smart Energy strategies.",
+      "id": "8a58c8d34f6ead89",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Triple Point",
+      "title": "REG - Triple Point Venture - Intention to Launch an Offer for Subscription",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-03:newsml_RSC0110La:0-reg-triple-point-venture-intention-to-launch-an-offer-for-subscription/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-03T12:00:00+00:00",
+      "summary": "The board of Triple Point Venture VCT plc announced its intention to launch an offer for subscription of new Venture Shares for the 2026/2027 and 2027/2028 tax years, with a prospectus expected in September.",
+      "id": "5742f55d54aa97ba",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Downing",
+      "title": "Downing completes acquisition of three hydropower plants in Finland",
+      "link": "https://www.energyglobal.com/other-renewables/02072026/downing-completes-acquisition-of-three-hydropower-plants-in-finland/amp/",
+      "source": "Energy Global",
+      "published": "2026-07-02T12:00:00+00:00",
+      "summary": "Funds managed by Downing completed the acquisition of Tornionlaakson Voima Oy, owner and operator of three hydropower plants in the Tengelionjoki river basin in Northern Finland producing around 45 GWh per year.",
+      "id": "2d894b6db7572863",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gresham House",
+      "title": "Gresham House Completes Acquisition of Majority Interest in Molpus Woodlands Group",
+      "link": "https://www.businesswire.com/news/home/20260701601541/en/Gresham-House-Completes-Acquisition-of-Majority-Interest-in-Molpus-Woodlands-Group",
+      "source": "Business Wire",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "Gresham House completed its acquisition of a majority interest in Mississippi-based Molpus Woodlands Group on 1 July 2026 after regulatory approvals, creating a global timberland investment manager with approximately $8 billion in forestry AUM.",
+      "id": "933738e4e7dc47b6",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gresham House",
+      "title": "MIGO fund managers back Primestone's call for Gresham House Energy Storage to put itself up for sale",
+      "link": "https://quoteddata.com/2026/07/migo-fund-managers-back-primestones-call-for-gresham-house-energy-storage-to-put-itself-up-for-sale/",
+      "source": "QuotedData",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "In their Q2 report to 30 June 2026, MIGO Opportunities Trust managers backed Primestone's call for Gresham House Energy Storage Fund (GRID) to put itself up for sale, noting the \u00a3533m battery fund was the biggest contributor to MIGO's 5.9% return.",
+      "id": "d216b428e7547e7b",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "Foresight Private Equity marks strong first half of 2026 with 11 investments and three exits",
+      "link": "https://foresight.group/news-insights/news/2026/foresight-private-equity-marks-strong-first-half-of-2026-with-11-investments-and-three-exits/",
+      "source": "Foresight Group",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "Foresight's Private Equity team invested more than \u00a343 million into 11 growth businesses in the UK and Ireland in H1 2026 and completed three exits, including TES Group, Fieldway and FIS Chemicals.",
+      "id": "36d8d692d2b24849",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "Foresight announces two Partner promotions in the Private Equity Team",
+      "link": "https://foresight.group/news-insights/news/2026/foresight-announces-two-partner-promotions-in-the-private-equity-team/",
+      "source": "Foresight Group",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "Foresight promoted Amy Crofton and Matt McLoughlin to Partner in its Private Equity team, supporting its mission of improving SME access to capital across the UK and Ireland.",
+      "id": "44aac9e7454808bd",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Liontrust",
+      "title": "REG - Liontrust Asset Mgmt - Completion of acquisition & allotment",
+      "link": "https://www.tradingview.com/news/reuters.com,2026-07-01:newsml_RSA4793Ka:0-reg-liontrust-asset-mgmt-completion-of-acquisition-allotment/",
+      "source": "TradingView (Reuters/RNS)",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "Liontrust announced completion of its acquisition of River Global Holdings Limited on 30 June 2026 and the issue and allotment of new ordinary shares to River Global PLC in connection with the deal.",
+      "id": "69e4f4d6174d94a8",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Downing",
+      "title": "Downing completes Finnish hydro acquisition",
+      "link": "https://www.renews.biz/other-news/hydro/downing-completes-finnish-hydro-acquisition/",
+      "source": "reNEWS",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "Downing completed its purchase of Tornionlaakson Voima's three Finnish hydropower plants after the Finnish Ministry of Economic Affairs and Employment approved the foreign acquisition on 22 June 2026.",
+      "id": "947ea1f8f0a584f8",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Triple Point",
+      "title": "Triple Point Venture VCT Sets July AGM and Releases 2026 Annual Report",
+      "link": "https://www.tipranks.com/news/company-announcements/triple-point-venture-vct-sets-july-agm-and-releases-2026-annual-report",
+      "source": "TipRanks",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "Triple Point Venture VCT plc published its 2026 annual report and scheduled its AGM for 31 July 2026, offering online access to AGM documents and electronic participation options for shareholders.",
+      "id": "591040c21c296781",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Gore Street",
+      "title": "UK's Gore Street closes European battery storage fund, sees 'improved economics of LDES'",
+      "link": "https://www.energy-storage.news/uks-gore-street-closes-european-battery-storage-fund-sees-improved-economics-of-ldes/",
+      "source": "Energy-Storage.News",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "Gore Street Capital completed a first close of its GS EU Fund SCSp, a private fund targeting battery storage investments mainly in the European Union, with a \u20ac500m target and final close aimed for by the end of 2026; Trina Storage has committed to invest in the vehicle.",
+      "id": "51aabb47ed008806",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "3i",
+      "title": "Q1 performance update",
+      "link": "https://www.3i.com/media/news/2026/q1-performance-update/",
+      "source": "3i Group",
+      "published": "2026-07-01T12:00:00+00:00",
+      "summary": "In its Q1 performance update, 3i Group said Action delivered net sales of \u20ac4,338m and operating EBITDA of \u20ac609m, up 14% and 18% respectively year on year, while 3i closed the period with gross cash of \u00a3724m and gearing of 2%.",
+      "id": "9feb5d34056b292c",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Octopus",
+      "title": "Octopus Titan VCT - Results of Annual General Meeting",
+      "link": "https://www.manilatimes.net/2026/06/19/tmt-newswire/globenewswire/results-of-annual-general-meeting/2368770",
+      "source": "GlobeNewswire",
+      "published": "2026-06-19T12:00:00+00:00",
+      "summary": "All resolutions passed at Octopus Titan VCT's AGM held on 18 June 2026, though resolutions on remuneration and director re-elections drew 25-28% votes against; the board said it would engage with dissenting shareholders.",
+      "id": "41c9756ba5b8adf2",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Triple Point",
+      "title": "Living REIT Rebrands and Plans Expansion Into Senior Living and Care Homes",
+      "link": "https://www.theglobeandmail.com/investing/markets/markets-news/Tipranks/2595579/living-reit-rebrands-and-plans-expansion-into-senior-living-and-care-homes/",
+      "source": "The Globe and Mail (TipRanks)",
+      "published": "2026-06-19T12:00:00+00:00",
+      "summary": "Triple Point-managed Social Housing REIT plc rebranded as Living REIT plc effective 19 June 2026, trading under the new name from 23 June 2026 with a ticker change from SOHO to LIVE, alongside plans to expand into senior living and care homes.",
+      "id": "bfdfb98f5a4b4fbf",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "Foresight VCT plc - Net Asset Value(s)",
+      "link": "https://www.globenewswire.com/news-release/2026/06/04/3306723/0/en/net-asset-value-s.html",
+      "source": "GlobeNewswire",
+      "published": "2026-06-04T12:00:00+00:00",
+      "summary": "The Board of Foresight VCT plc announced an unaudited Net Asset Value of 69.3p per share as at 31 March 2026.",
+      "id": "05cf950fe1936f10",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Foresight",
+      "title": "Result of 2026 Annual General Meeting - Foresight Solar Fund Limited",
+      "link": "https://www.investegate.co.uk/announcement/rns/foresight-solar-fund-limited--fsfl/result-of-2026-annual-general-meeting/9600199",
+      "source": "Investegate",
+      "published": "2026-06-03T12:00:00+00:00",
+      "summary": "At Foresight Solar Fund's AGM on 3 June 2026 all resolutions passed, with a resolution to discontinue the company in its present form opposed by 88.46% of votes; the board committed to phased divestment, portfolio refocusing and buybacks to address the share price discount.",
+      "id": "048fec3c07bc714b",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Schroders",
+      "title": "Schroders Renewable Unit Targets AI Assets as Power Demand Soars",
+      "link": "https://www.bloomberg.com/news/articles/2026-06-02/schroders-renewable-unit-targets-ai-assets-as-power-demand-soars",
+      "source": "Bloomberg",
+      "published": "2026-06-02T12:00:00+00:00",
+      "summary": "Schroders Greencoat, the renewables arm of Schroders, is targeting newer data centre-linked assets as AI fuels a surge in electricity demand, building on its green digital infrastructure joint venture with Greencoat Renewables.",
+      "id": "e6c9f6722e03dd41",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Octopus",
+      "title": "Octopus Titan VCT Faces Critical June AGM Vote as Shares Slump 43% on Fee Cut and Portfolio Reset",
+      "link": "https://www.ainvest.com/news/octopus-titan-vct-faces-critical-june-agm-vote-shares-slump-43-fee-cut-portfolio-reset-2605/",
+      "source": "AInvest",
+      "published": "2026-06-01T12:00:00+00:00",
+      "summary": "Ahead of its 18 June 2026 AGM, Octopus Titan VCT sought shareholder approval for investment policy changes, fee cuts and a portfolio reset, with shares trading at a 43.1% discount after a -2.8% NAV return.",
+      "id": "49c989a964712294",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Polar Capital",
+      "title": "Earnings call transcript: Polar Capital posts record FY 2026 as stock nears high",
+      "link": "https://www.investing.com/news/transcripts/earnings-call-transcript-polar-capital-posts-record-fy-2026-as-stock-nears-high-93CH-4772523",
+      "source": "Investing.com",
+      "published": "2026-06-01T12:00:00+00:00",
+      "summary": "Polar Capital posted record FY 2026 results (year to 31 March 2026) with EPS of \u00a30.61 versus \u00a30.37 a year earlier, revenue up 17% to \u00a3264.4m, a total dividend of \u00a30.46 (80% payout), and a new shareholder return framework targeting at least 50% of adjusted core earnings via ordinary dividends.",
+      "id": "0194c0fc381c9b23",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    },
+    {
+      "company": "Triple Point",
+      "title": "Triple Point Social Housing REIT Seeks Shareholder Approval for Senior Living Expansion Strategy",
+      "link": "https://uk.advfn.com/market-news/article/18054/triple-point-social-housing-reit-seeks-shareholder-approval-for-senior-living-expansion-strategy-soho",
+      "source": "ADVFN",
+      "published": "2026-06-01T12:00:00+00:00",
+      "summary": "Triple Point Social Housing REIT issued a shareholder circular proposing acquisition of a senior living portfolio and amendments to its investment policy to expand beyond specialised supported housing, with a general meeting set for 8 July 2026.",
+      "id": "030c688b9cbed061",
+      "first_seen": "2026-08-07T12:55:27+00:00"
+    }
+  ]
+}
